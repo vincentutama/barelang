@@ -1,111 +1,111 @@
 # Barelang Rig Designer
 
-Phone-first web app for offshore anglers fishing the Barelang waters south of Batam: design a rig, see how far the
-line leans in the current, check that rod, reel, line and leader work together, and share the result. Installs as an
-offline PWA. No backend.
+**Plan your fishing rig before you leave the jetty.** A phone-first web app for anglers fishing the waters around
+Batam, Rempang and Galang (Barelang), Riau Islands, Indonesia. Design a bottom or jigging rig, see how far your line
+leans in the current, check that rod, reel, line and leader suit each other, and look up the fish you're after.
 
-## Requirements
+[![Deploy](https://github.com/vincentutama/barelang/actions/workflows/deploy.yml/badge.svg)](https://github.com/vincentutama/barelang/actions/workflows/deploy.yml)
 
-Node.js ≥ 22.12 (CI uses Node 24) and npm.
+### ▶ [Open the app](https://vincentutama.github.io/barelang/)
 
-## Commands
+Works in any modern browser. Add it to your home screen and it works offline, even out at sea with no signal.
 
-```sh
-npm ci               # install exact dev dependencies (there are no runtime dependencies)
-npm run dev          # dev server (no service worker in dev)
-npm test -- --run    # unit tests: physics, checks, state/share link, diagrams
-npm run build        # type-check + production build into dist/ (incl. manifest + service worker)
-npm run preview      # serve dist/ at http://localhost:4173/barelang-rig-designer/
-```
+<p align="center">
+  <img src="docs/screenshots/phone-designer.png" width="200" alt="Rig designer on a phone: a bottom paternoster with hooks, weak link and sinker, and the line angle">
+  &nbsp;
+  <img src="docs/screenshots/phone-tackle.png" width="200" alt="Water view on a phone: line leaning 22 degrees in a 0.6 m/s current over the reef">
+  &nbsp;
+  <img src="docs/screenshots/phone-fish-list.png" width="200" alt="Fish glossary on a phone: species cards with photos and typical weights">
+</p>
 
-## Deploy to GitHub Pages
+<p align="center">
+  <img src="docs/screenshots/desktop-designer.png" width="820" alt="Desktop layout: settings on the left, the rig close-up and the water view side by side">
+</p>
 
-1. Create a GitHub repository and push this project to its `main` branch.
-2. The Vite `base` comes from the `BASE` environment variable. The workflow sets it to `/<repo-name>/` automatically;
-   the local default is `/barelang-rig-designer/`. To build locally for another repo name:
-   - PowerShell: `$env:BASE='/my-repo/'; npm run build`
-   - Git Bash: `MSYS_NO_PATHCONV=1 BASE=/my-repo/ npm run build` (stops Git Bash rewriting `/my-repo/` into a Windows path)
-3. In the repository: **Settings › Pages › Build and deployment › Source: "GitHub Actions"**.
-4. Push to `main`. `.github/workflows/deploy.yml` runs the tests, builds and deploys.
-5. The site is at `https://<user>.github.io/<repo-name>/`.
+## What it does
 
-## Icons
+- **Rig designer:** six rigs (bottom paternoster, live bait float, slow pitch jig, speed jig, micro jig and inchiku
+  / tai rubber). Set depth, current and water clarity, and the drawing, sinker or jig weight and line angle update as you go.
+- **Water view:** shows how much line is out, how far the rig drifts from the boat and whether it holds bottom,
+  with the target fish's zone drawn in.
+- **Action view:** an animated 3D sketch of how to work each jig or lure.
+- **Tackle check:** rod, reel, line and leader are checked against each other and against the rig, with plain
+  warnings and a fix, like "the leader is much stronger than the main line, so the braid breaks first", "a big fish
+  could spool you" or "the jig is outside the rod's range".
+- **Fish glossary:** the species caught around Barelang, with local, English and scientific names, a real photo,
+  ID features, behaviour, typical size and how to catch them. Tap "Target in the designer" to rig for one.
+- **Guide:** how to fish each rig (drop, wait, wind, lift), picking weight, colour and time, monsoon seasons, and a
+  trip checklist.
+- **Share:** every rig is a link. Send it to your fishing mates, or save it as an image.
 
-`public/icon.svg` (any) and `public/maskable.svg` (art inside the maskable safe zone) are the sources. The PNGs are
-committed; to re-render them with headless Chrome run `sh scripts/make-icons.sh` from the repo root (Git Bash).
+## Good to know
 
-## Troubleshooting
-
-- **Windows, "Cannot read properties of undefined (reading 'config')" in tests:** a lower-case drive letter in the
-  working directory (`d:\…`) makes Vitest load its runner twice. `npm test` goes through `scripts/vitest.mjs`, which
-  re-launches Vitest from the upper-case path. Always run tests via `npm test -- --run`.
-- Never run two Vitest processes at the same time in the same checkout.
-- After `npm install` on Windows, check the lockfile still lists the Linux bindings CI needs:
-  `grep -c "linux-x64-gnu" package-lock.json` must be > 0.
-
-## Measured (2026-12-16, local preview build)
-
-- 844 unit tests (14 files) pass.
-- Lighthouse 13.6.0 mobile, median of 3 runs (Performance / Accessibility): `#designer` 94 / 100, `#tackle` 98 / 100,
-  `#fish` 97 / 100, `#guide` 100 / 100; CLS 0. Measured on a local preview (CPU load 4–16 %); scores on GitHub Pages
-  will differ with network and machine.
-- Render time per drag frame (median of 3 runs at 4× CPU throttle): 5.9–7.3 ms on average; p95 per run 10–21 ms.
-
-## Assumptions
-
-- **Angle limits use whole degrees** (D1): a lean is within the limit when `Math.round(angle) ≤ limit`. This makes
-  120 g of lead in 20 m at 0.6 m/s on PE 1.5 (25.09°) count as "within 25°", as the spec's reference values require.
-- **Weak link default is 15 lb** (the spec said 20 lb). On the kerapu preset (PE 2 ≈ 30 lb braid) a 20 lb weak link is
-  not below 0.6 × 30 = 18 lb, so it could not be relied on to break first.
-- **If the weight can't hold bottom** (the model gives sin θ ≥ 1) no angle is shown, only "won't hold" (D2).
-- **Only the main line's diameter feeds the drag** (D3); the leader is short and ignored.
-- **Float rig has no lean physics** (D4): the bait hangs under a drifting float.
-- **The paternoster has a wire option** too (D5), for tenggiri and alu-alu. Picking a toothy species never turns the
-  wire on by itself: the designer offers an "Add wire trace" button (one undo step).
-- **The talang preset is kept literal** (80 g on PE 2 in 20 m, moderate current → ~47°, shown red); the designer notes
-  when the recommended weight is outside the rig's usual range.
-- The guide's slow pitch and inchiku setups open two extra presets (`spj-reef`, `inchiku-reef`) that are not shown as
-  designer chips.
-- **Physics model limits:** a straight line, the same current at every depth, an anchored boat and no drag from the
-  bait. Treat the numbers as an estimate.
-- All tackle numbers (PE strength and diameter, reel capacity, rod ranges) are approximate and generic, not brand data.
-- **The diagrams never shrink below 312 px wide** (so their labels stay ≥ 13 px). On a small phone (360×640) the rig
-  close-up therefore pans inside its pane (it is focusable and scrolls with the arrow keys).
-- **Phone portrait = sheet mode**: the diagram fills the screen; the parameters open in a bottom sheet from the action
-  bar (Setup · Water · Targets · Rig on the designer, Rod · Reel · Line · Leader · Checks on the tackle screen) or by
-  tapping the drawing (the sinker, the depth, the current arrows, a fish zone, the leader…). While a sheet is open the
-  drawing keeps its size and pans; the water view keeps the seabed end in view. Done, Escape, the back button or a tap
-  outside closes it. Landscape phones, tablets in landscape and desktops keep the side-by-side layout.
-- **Action view** (the viewer's third key): a hand-drawn 3D canvas animation of how to work the rig, using the guide's
-  cadences. The lure is drawn 12× life size; it is not part of the shared image. With reduced motion it starts paused
-  and Next step walks through the phases.
-- The gear checklist's "Clear all" confirm shows **Cancel before Clear**. Focus starts on Cancel, and Tab moves on to Clear.
-- **25 target species** (the spec's 12 plus 13 smaller and reef fish caught around Batam, Rempang and Galang). The fish
-  pictures are drawn by the app from a few shape parameters per species (no photos); they are illustrations, not to
-  scale. "Typical catch" weights are approximate catches by Barelang boat anglers, not records; "Max reported" is the
-  published maximum.
-- **Gerut-gerut is the javelin grunter** (*Pomadasys kaakan*), not a sweetlips as the spec said: in Malaysian and
-  Indonesian references gerut / gerot is the grunter, while sweetlips are **kaci**. Some anglers also say gerut for
-  sweetlips.
-- **Kakap merah is the Malabar red snapper** (*Lutjanus malabaricus*). The name is also used for other red snappers and
-  for the mangrove jack, which has its own entry (**kakap bakau**, *L. argentimaculatus*). Jenahak is *L. johnii*
-  (in Malaysia "ungar" means this fish). The **whiptail** (*Pentapodus setosus*) has no reliable Indonesian name; the
-  local names anglers use for it (kerisi, pasir-pasir) are marked "(name varies)".
-- **Fish tab** (`#fish`, deep link `#fish?id=kerapu`): a glossary of the 25 species (search by local, English,
-  scientific or other names; filter by group) with biology, ID, behaviour, sizes, how to fish them around Barelang,
-  handling risks and sources. Each fish swims in a small 2D tank (CSS animation; paused off screen, and starts paused
-  with reduced motion). "Target in the designer" adds the fish to the rig's targets as one undo step. Other names that
-  vary by place or source are marked "(name varies)". 3D swimming is on the roadmap. The tab is a lazy chunk that the
-  service worker precaches, so it works offline.
+- The numbers are **estimates** from a simple model: a straight line, the same current at every depth and an anchored
+  boat. Use them to compare setups, not as exact values. Details are in [docs/NOTES.md](docs/NOTES.md).
+- Tackle numbers (line strength and diameter, reel capacity, rod ranges) are generic, not from any one brand.
+- Local fish names vary from island to island. Uncertain ones are marked "(name varies)".
 
 ## Privacy
 
-There is no backend and no tracking. The rig lives in the URL hash (share links) and in `localStorage`
-(`brd:last:v1` for the last rig, `brd:gear:v1` for the checklist, `brd:hint:v1` once the first-run tip has been
-used) on your device. With storage blocked the app still works; it just forgets on reload.
-The fonts load from Google Fonts, which sees the visitor's IP address; if they are blocked, system fonts are used.
-The Fish tab shows photos loaded from Wikimedia Commons (and iNaturalist for some species); those sites see the
-visitor's IP address. Photos seen once are kept for offline use.
+There's no account, no backend and no tracking. Your rig lives in the link and in your browser's local storage
+(`brd:last:v1` for the last rig, `brd:gear:v1` for the checklist, `brd:hint:v1` for the first-run tip). With storage
+blocked the app still works; it just forgets on reload.
+
+Two outside services see your IP address: Google Fonts, for the typefaces (system fonts are used if it's blocked), and
+Wikimedia Commons, for the fish photos (iNaturalist for some species). Photos you've viewed once are kept for offline use.
+
+## Development
+
+Vanilla TypeScript (strict), Vite, Vitest and vite-plugin-pwa. There are **no runtime dependencies**. Needs Node.js ≥ 22.12
+(CI uses Node 24).
+
+```sh
+npm ci               # install exact dev dependencies
+npm run dev          # dev server (no service worker in dev)
+npm test -- --run    # unit tests: physics, checks, state and share links, diagrams, species data
+npm run build        # type-check + production build into dist/ (with manifest and service worker)
+npm run preview      # serve dist/ at http://localhost:4173/barelang-rig-designer/
+```
+
+### Deploying your own copy to GitHub Pages
+
+1. Fork or push this project to the `main` branch of a GitHub repository.
+2. In the repository, set **Settings › Pages › Build and deployment › Source** to **GitHub Actions**.
+3. Push to `main`. [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs the tests, builds and deploys
+   to `https://<user>.github.io/<repo-name>/`.
+
+The Vite `base` path comes from the `BASE` environment variable. The workflow sets it to `/<repo-name>/`, and the local
+default is `/barelang-rig-designer/`. To build locally for another path:
+
+- PowerShell: `$env:BASE='/my-repo/'; npm run build`
+- Git Bash: `MSYS_NO_PATHCONV=1 BASE=/my-repo/ npm run build` (stops Git Bash turning `/my-repo/` into a Windows path)
+
+### Icons
+
+`public/icon.svg` and `public/maskable.svg` (art inside the maskable safe zone) are the sources. The PNGs are committed;
+re-render them with headless Chrome by running `sh scripts/make-icons.sh` from the repo root (Git Bash).
+
+### Troubleshooting
+
+- **Windows, "Cannot read properties of undefined (reading 'config')" in tests:** a lower-case drive letter in the
+  working directory (`d:\…`) makes Vitest load its runner twice. `npm test` goes through `scripts/vitest.mjs`, which
+  re-launches Vitest from the upper-case path, so always run tests with `npm test -- --run`.
+- Don't run two Vitest processes at once in the same checkout.
+- After `npm install` on Windows, check the lockfile still lists the Linux bindings CI needs:
+  `grep -c "linux-x64-gnu" package-lock.json` must be more than 0.
+
+### Measured (2026-12-16, local preview build)
+
+- Lighthouse 13.6.0 mobile, median of 3 runs (Performance / Accessibility): `#designer` 94 / 100, `#tackle` 98 / 100,
+  `#fish` 97 / 100, `#guide` 100 / 100; no layout shift (CLS 0). Scores on GitHub Pages will vary with network and device.
+- Render time per drag frame (4× CPU throttle): 5.9–7.3 ms on average.
+
+See [ROADMAP.md](ROADMAP.md) for what's planned next.
+
+## Licence
+
+The code is released under the [MIT License](LICENSE). The fish photos are not part of this repository and keep their
+own licences, listed below.
 
 ## Credits
 
@@ -116,6 +116,7 @@ Fish photos are not part of this repository; they are shown from their source un
 - Kerapu (*Epinephelus coioides*): Sahat Ratmuangkhwang, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0), [source](https://commons.wikimedia.org/wiki/File:Epinephelus_coioides_Thailand.jpg)
 - Kerapu sunu (*Plectropomus leopardus*): portioid, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), [source](https://commons.wikimedia.org/wiki/File:Leopard_Coralgrouper,_Thailand_imported_from_iNaturalist_photo_328446756.jpg)
 - Kakap merah (*Lutjanus malabaricus*): The U.S. Food and Drug Administration, Public domain, [source](https://commons.wikimedia.org/wiki/File:Lutjanus_malabaricus_(FDA_164).jpg) (reference specimen)
+- Kakap merah (crimson) (*Lutjanus erythropterus*): Hamid Badar Osmany, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0), [source](https://commons.wikimedia.org/wiki/File:LutjErthy.png)
 - Jenahak (*Lutjanus johnii*): Rick Stuart-Smith / Reef Life Survey, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0), [source](https://commons.wikimedia.org/wiki/File:LutjanusJohniiRLS.jpg)
 - Kakap bakau (*Lutjanus argentimaculatus*): 呂一起(Lu i-chi), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), [source](https://commons.wikimedia.org/wiki/File:Lutjanus_argentimaculatus_Taiwan.png)
 - Tanda-tanda (*Lutjanus russellii*): portioid, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), [source](https://commons.wikimedia.org/wiki/File:Lutjanus_russellii_332264993.jpg)
@@ -136,6 +137,20 @@ Fish photos are not part of this repository; they are shown from their source un
 - GT / bubara (*Caranx ignobilis*): Dr. Dwayne Meadows, NOAA/NMFS/OPR, Public domain, [source](https://commons.wikimedia.org/wiki/File:Caranx_ignobilis.jpg)
 - Gerong-gerong (*Gnathanodon speciosus*): Zoofoto!, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), [source](https://commons.wikimedia.org/wiki/File:20081218_100609_Haus_des_Meeres.jpg) (aquarium)
 - Kuwe (*Caranx sexfasciatus*): Rickard Zerpe, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), [source](https://commons.wikimedia.org/wiki/File:Bigeye_trevally_(Caranx_sexfasciatus).jpg)
+- Kuwe macan (*Carangoides fulvoguttatus*): Kare Kare, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), [source](https://commons.wikimedia.org/wiki/File:Goldspotted_trevally.JPG)
+- Sagai (*Carangoides coeruleopinnatus*): Kare Kare, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), [source](https://commons.wikimedia.org/wiki/File:Coastal_trevally_Bali.jpg)
 - Alu-alu (*Sphyraena jello*): Rickard Zerpe, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), [source](https://commons.wikimedia.org/wiki/File:Pickhandle_barracuda_(Sphyraena_jello).jpg)
 - Cobia (*Rachycentron canadum*): Smithsonian Environmental Research Center, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), [source](https://commons.wikimedia.org/wiki/File:Rachycentron_canadum_(S1015)_(15514961229).jpg) (juvenile)
+- Cumi-cumi (*Uroteuthis spp.*): Karim Haddad, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), [source](https://commons.wikimedia.org/wiki/File:Uroteuthis_duvaucelii_122342233.jpg) (Indian squid (Uroteuthis duvaucelii), one of the local cumi-cumi)
+- Bigfin reef squid · Sotong (*Sepioteuthis lessoniana*): Diego Delso, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), [source](https://commons.wikimedia.org/wiki/File:Calamar_de_arrecifes_(Sepioteuthis_lessoniana),_Nosy_Iranja,_Madagascar,_2025-09-17,_DD_134.jpg)
+- Cuttlefish · Sotong (*Sepiidae*): portioid, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), [source](https://commons.wikimedia.org/wiki/File:Acanthosepion_pharaonis.jpg) (Pharaoh cuttlefish (Acanthosepion pharaonis))
+- Pari totol (*Taeniura lymma*): Diego Delso, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), [source](https://commons.wikimedia.org/wiki/File:Raya_de_arrecife_(Taeniura_lymma),_mar_Rojo,_Egipto,_2023_(cropped).jpg)
+- Pari blentik (*Neotrygon orientalis*): Pauline Walsh Jacobson, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), [source](https://www.inaturalist.org/observations/179853264)
+- Pari bintang (*Maculabatis gerrardi*): no photo yet
+- Pari ekor lembu (*Pastinachus ater*): stekkelpak (iNaturalist user), [CC0](https://creativecommons.org/publicdomain/zero/1.0/), [source](https://www.inaturalist.org/observations/152634219)
+- Pari macan (*Himantura uarnak*): Dr. Raju Kasambe, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), [source](https://commons.wikimedia.org/wiki/File:Reticulate_Whipray_Himantura_uarnak_01.jpg) (fish market)
+- Pari burung (*Aetobatus ocellatus*): Ewout Knoester, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), [source](https://www.inaturalist.org/observations/13088235)
+- Pari kikir (*Glaucostegus typus*): Anne Hoggett, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0), [source](https://commons.wikimedia.org/wiki/File:Glaucostegus_typus.jpg)
+- Pari kekeh (*Rhynchobatus australiae*): Geoff Shuetrim, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), [source](https://commons.wikimedia.org/wiki/File:Rhynchobatus_australiae_5463280.jpg)
+- Hiu karang sirip hitam (*Carcharhinus melanopterus*): Charles J. Sharp, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), [source](https://commons.wikimedia.org/wiki/File:Blacktip_reef_shark_(Carcharhinus_melanopterus)_Moorea.jpg)
 <!-- credits:end -->
