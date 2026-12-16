@@ -7,12 +7,28 @@ import { render as renderTackle } from './views/tackle';
 import { render as renderGuide } from './views/guide';
 import { SPECIES } from './data/species';
 
+// CP8p: the Fish tab hotlinks photos from Wikimedia; open the (CORS) connections while the fish chunk loads. Only on
+// the Fish tab, so other tabs never contact Wikimedia.
+let preconnected = false;
+function preconnectPhotos(): void {
+  if (preconnected) return;
+  preconnected = true;
+  for (const host of ['https://upload.wikimedia.org', 'https://thumb.wikimedia.org']) {
+    const l = document.createElement('link');
+    l.rel = 'preconnect';
+    l.href = host;
+    l.crossOrigin = 'anonymous';
+    document.head.append(l);
+  }
+}
+
 /** Each view renders into the root and returns its dispose function. */
 const VIEWS: Record<Route, (root: HTMLElement) => () => void> = {
   designer: renderDesigner,
   tackle: renderTackle,
   // CP7c: the Fish tab (glossary, swim tank, species facts) is a lazy, precached chunk; "Loading…" only if it takes > 150 ms
   fish: (root) => {
+    preconnectPhotos();
     let d: (() => void) | null = null;
     let dead = false;
     const t = setTimeout(() => (root.innerHTML = '<p class="muted">Loading…</p>'), 150);

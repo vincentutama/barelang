@@ -51,6 +51,11 @@ describe('CSS text pairs ≥ 4.5:1', () => {
       it(`--${f} on --${bg}`, () => expect(contrast(t(f), t(bg))).toBeGreaterThanOrEqual(4.5));
   it('--ground on --accent (buttons, checked seg/chips)', () =>
     expect(contrast(t('ground'), t('accent'))).toBeGreaterThanOrEqual(4.5));
+  // CP8p: photo credit line (13 px --muted text, --lit links) on --panel
+  it('photo credit: --muted and --lit on --panel', () => {
+    expect(contrast(t('muted'), t('panel'))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t('lit'), t('panel'))).toBeGreaterThanOrEqual(4.5);
+  });
   it('--ground on --chartreuse', () => expect(contrast(t('ground'), t('chartreuse'))).toBeGreaterThanOrEqual(4.5));
   // CP5.6: selected keys are "lit" (pale fill, dark text); hover rows are --raised
   it('--ground on --lit (selected keys/tiles)', () => expect(contrast(t('ground'), t('lit'))).toBeGreaterThanOrEqual(4.5));

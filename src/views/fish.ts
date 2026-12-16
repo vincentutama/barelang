@@ -8,6 +8,8 @@ import { commit, getState, parseHash, update } from '../state';
 import { fishUse } from '../fish/use';
 import { filterSpecies, fmtMax, fmtWeight, neighbours, riskTags, type FishFilter } from '../fish/glossary';
 import { mountTank, tankHtml } from '../fish/tank';
+import { cardPhoto, dialogInnerHtml, photoHtml } from '../fish/photo';
+import { PHOTOS } from '../data/photos';
 import { esc } from './html';
 
 // Filter/search survive a trip to a detail and back (memory only).
@@ -30,12 +32,47 @@ const REGION: Record<SpeciesInfo['names'][number]['region'], string> = {
 };
 
 // ---------------------------------------------------------------------------
+// Photo fallback (CP8p): img errors don't bubble → one capturing listener per view, plus a check after mount for
+// images that failed before the listener existed.
+// ---------------------------------------------------------------------------
+
+function failPhoto(img: HTMLImageElement): void {
+  if (img.classList.contains('fc-photo')) {
+    img.remove(); // the SVG drawing underneath shows
+    return;
+  }
+  const btn = img.closest<HTMLButtonElement>('.fd-ph-btn');
+  if (!btn) return;
+  img.hidden = true;
+  btn.disabled = true;
+  const off = btn.parentElement?.querySelector<HTMLElement>('.fd-ph-off');
+  if (off) {
+    off.textContent = navigator.onLine ? "Photo didn't load" : 'Photo unavailable offline';
+    off.hidden = false;
+  }
+}
+
+function watchPhotos(root: HTMLElement): () => void {
+  const onError = (e: Event) => {
+    if (e.target instanceof HTMLImageElement) failPhoto(e.target);
+  };
+  root.addEventListener('error', onError, true);
+  checkPhotos(root);
+  return () => root.removeEventListener('error', onError, true);
+}
+
+function checkPhotos(root: HTMLElement): void {
+  for (const img of root.querySelectorAll<HTMLImageElement>('.fc-photo, .fd-ph-btn img'))
+    if (img.complete && !img.naturalWidth) failPhoto(img);
+}
+
+// ---------------------------------------------------------------------------
 // List
 // ---------------------------------------------------------------------------
 
 function cardHtml(sp: Species): string {
   const info = SPECIES_INFO[sp.id];
-  return `<a class="fish-card" id="fish-card-${sp.id}" href="#fish?id=${sp.id}">${fishUse(sp.id, 'fc-pic')}<span class="fc-txt"><span class="fc-name">${esc(sp.name)}</span><span class="fc-en">${esc(sp.english)}</span><i class="fc-sci">${esc(sp.sci)}</i>${info ? `<span class="fc-typ">Typical ${esc(fmtWeight(info.typicalKg))}</span>` : ''}</span></a>`;
+  return `<a class="fish-card" id="fish-card-${sp.id}" href="#fish?id=${sp.id}"><span class="fc-picw">${fishUse(sp.id, 'fc-pic')}${cardPhoto(PHOTOS[sp.id] ?? null)}</span><span class="fc-txt"><span class="fc-name">${esc(sp.name)}</span><span class="fc-en">${esc(sp.english)}</span><i class="fc-sci">${esc(sp.sci)}</i>${info ? `<span class="fc-typ">Typical ${esc(fmtWeight(info.typicalKg))}</span>` : ''}</span></a>`;
 }
 
 function gridHtml(): string {
@@ -78,6 +115,7 @@ function renderList(root: HTMLElement): () => void {
   const refresh = () => {
     results.innerHTML = gridHtml();
     count.textContent = countText();
+    checkPhotos(results);
   };
   const onInput = (e: Event) => {
     const t = e.target as HTMLInputElement;
@@ -88,6 +126,7 @@ function renderList(root: HTMLElement): () => void {
   };
   root.addEventListener('input', onInput);
   root.addEventListener('change', onInput);
+  const unwatch = watchPhotos(root);
   const back = backTo ? document.getElementById(`fish-card-${backTo}`) : null;
   backTo = null;
   if (back) back.focus(); // back from a detail: the card we came from (scrolled into view)
@@ -95,6 +134,7 @@ function renderList(root: HTMLElement): () => void {
   return () => {
     root.removeEventListener('input', onInput);
     root.removeEventListener('change', onInput);
+    unwatch();
   };
 }
 
@@ -151,6 +191,7 @@ function detailHtml(sp: Species, info: SpeciesInfo): string {
   <p class="fd-top"><a id="fish-back" class="btn" href="#fish"><span aria-hidden="true">←</span> All fish</a></p>
   <div class="fd-grid">
     <div class="fd-side">
+      ${photoHtml(PHOTOS[sp.id] ?? null)}
       ${tankHtml(sp)}
       <div class="fd-size"><p class="fd-size-line">Typical catch ${esc(typ)}${cm ? `, ${cm}` : ''} · max ${esc(max)}</p>${bar}</div>
       <dl class="fd-facts">
@@ -187,7 +228,44 @@ function detailHtml(sp: Species, info: SpeciesInfo): string {
 function renderDetail(root: HTMLElement, sp: Species, info: SpeciesInfo): () => void {
   root.innerHTML = detailHtml(sp, info);
   const disposeTank = mountTank(root.querySelector<HTMLElement>('#tank')!);
+  const unwatch = watchPhotos(root);
+  const photo = PHOTOS[sp.id] ?? null;
+  let dlg: HTMLDialogElement | null = null;
+  let refocus = true;
+  const openPhoto = () => {
+    if (!photo) return;
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'fd-ph-dlg';
+      dlg.className = 'ph-dlg';
+      dlg.setAttribute('aria-label', `Photo: ${sp.english}`);
+      dlg.innerHTML = dialogInnerHtml(photo);
+      dlg.addEventListener('close', () => {
+        if (refocus) root.querySelector<HTMLElement>('.fd-ph-btn')?.focus();
+      });
+      dlg.addEventListener('click', (e) => {
+        const d = dlg!;
+        if ((e.target as Element).closest('.ph-dlg-close')) return d.close();
+        if (e.target !== d) return;
+        const r = d.getBoundingClientRect(); // a click on the backdrop targets the dialog itself, outside its box
+        const me = e as MouseEvent;
+        if (me.clientX < r.left || me.clientX > r.right || me.clientY < r.top || me.clientY > r.bottom) d.close();
+      });
+      dlg.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab') return; // keep Tab inside the dialog (Esc is native)
+        const f = [...dlg!.querySelectorAll<HTMLElement>('button, a[href]')];
+        const i = f.indexOf(document.activeElement as HTMLElement);
+        const n = e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : i === f.length - 1 ? 0 : i + 1;
+        e.preventDefault();
+        f[n]?.focus();
+      });
+      root.querySelector('.fish-detail')!.append(dlg);
+    }
+    dlg.showModal();
+    dlg.querySelector<HTMLElement>('.ph-dlg-close')!.focus();
+  };
   const onClick = (e: Event) => {
+    if ((e.target as Element).closest('.fd-ph-btn')) return openPhoto();
     if (!(e.target as Element).closest('#fish-use')) return;
     if (!getState().conditions.species.includes(sp.id)) {
       update((d) => void d.conditions.species.push(sp.id), 'structure'); // one undo step
@@ -202,6 +280,11 @@ function renderDetail(root: HTMLElement, sp: Species, info: SpeciesInfo): () => 
     // runs after the hash changed: only a step to the list (not to another tab) focuses this fish's card there
     backTo = parseHash(location.hash).route === 'fish' ? sp.id : null;
     root.removeEventListener('click', onClick);
+    unwatch();
+    if (dlg?.open) {
+      refocus = false;
+      dlg.close();
+    }
     disposeTank();
   };
 }

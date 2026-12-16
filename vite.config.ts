@@ -49,6 +49,16 @@ export default defineConfig({
               cacheableResponse: { statuses: [0, 200] },
             },
           },
+          {
+            // CP8p: hotlinked fish photos. All three hosts send CORS headers → never store opaque responses.
+            urlPattern: /^https:\/\/((upload|thumb)\.wikimedia\.org|inaturalist-open-data\.s3\.amazonaws\.com)\//i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'fish-photos',
+              expiration: { maxEntries: 60, maxAgeSeconds: 31536000, purgeOnQuotaError: true },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
         ],
       },
     }),
