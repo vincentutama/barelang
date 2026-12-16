@@ -10,8 +10,9 @@ export interface HotTarget {
 
 /** Field the water view's line opens, per rig kind (the weight that sets the lean; the float's depth). */
 function lineField(s: AppState): string {
-  const k = s.rig.kind;
-  return k === 'paternoster' ? 'sinker-oz' : k === 'float' ? 'stopper-bait-m' : 'jig-g';
+  const r = s.rig;
+  if (r.kind === 'egi') return r.method === 'tiprun' ? 'egi-sinker' : 'egi-grade';
+  return r.kind === 'paternoster' ? 'sinker-oz' : r.kind === 'float' ? 'stopper-bait-m' : 'jig-g';
 }
 
 const RIG_FIELDS: Record<string, string> = {
@@ -27,6 +28,10 @@ const RIG_FIELDS: Record<string, string> = {
   bait: 'live-bait',
   jig: 'jig-g',
   assist: 'assist',
+  // CP9d egi close-up
+  egi: 'egi-grade',
+  kanna: 'egi-grade',
+  'tr-sinker': 'egi-sinker',
 };
 
 /** PLAN 4.CP7 7b hotTarget table. Unknown ids → null. */
@@ -52,6 +57,8 @@ export function hotTarget(hot: string, s: AppState): HotTarget | null {
     return first ? { route: 'designer', group: 'targets', field: `sp-${first}` } : { route: 'designer', group: 'targets' };
   }
   if (/^hook-\d$/.test(hot)) return { route: 'designer', group: 'rig', field: 'hook-size' };
+  // the lead keel: the sink type when casting, the clip-on sinker for tip-run
+  if (hot === 'keel') return { route: 'designer', group: 'rig', field: s.rig.kind === 'egi' && s.rig.method === 'tiprun' ? 'egi-sinker' : 'egi-sink' };
   const f = RIG_FIELDS[hot];
   return f ? { route: 'designer', group: 'rig', field: f } : null;
 }

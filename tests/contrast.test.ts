@@ -56,6 +56,16 @@ describe('CSS text pairs ≥ 4.5:1', () => {
     expect(contrast(t('muted'), t('panel'))).toBeGreaterThanOrEqual(4.5);
     expect(contrast(t('lit'), t('panel'))).toBeGreaterThanOrEqual(4.5);
   });
+  // CP9b: status badge (--warn text, card --panel / hover --raised), release banner (--text, --warn heading on --panel),
+  // filter keys (same seg keys), look-alike links (--lit) and "(name varies)" (--muted)
+  it('CP9b badge, banner, look-alike and name-varies text pairs', () => {
+    for (const bg of ['panel', 'raised']) expect(contrast(t('warn'), t(bg)), `warn on ${bg}`).toBeGreaterThanOrEqual(4.5);
+    for (const f of ['text', 'warn', 'lit', 'muted']) expect(contrast(t(f), t('panel')), `${f} on panel`).toBeGreaterThanOrEqual(4.5);
+    for (const f of ['lit', 'muted']) expect(contrast(t(f), t('ground')), `${f} on ground`).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t('ground'), t('lit'))).toBeGreaterThanOrEqual(4.5); // checked filter key
+    expect(css).toMatch(/\.fc-badge \{[^}]*color: var\(--warn\)/);
+    expect(css).toMatch(/\.fd-rel-h \{[^}]*color: var\(--warn\)/);
+  });
   it('--ground on --chartreuse', () => expect(contrast(t('ground'), t('chartreuse'))).toBeGreaterThanOrEqual(4.5));
   // CP5.6: selected keys are "lit" (pale fill, dark text); hover rows are --raised
   it('--ground on --lit (selected keys/tiles)', () => expect(contrast(t('ground'), t('lit'))).toBeGreaterThanOrEqual(4.5));
@@ -90,6 +100,10 @@ describe('non-text ≥ 3:1 (WCAG 1.4.11)', () => {
     expect(css).toMatch(/\.chip\[aria-pressed='true'\],[^{]*\{[^}]*background: var\(--lit\)/);
     expect(css).toMatch(/\.seg-opts input:checked \+ label \{[^}]*background: var\(--lit\)/);
     expect(css).toMatch(/\.btn-accent \{[^}]*background: var\(--accent\)/);
+  });
+  it('CP9b: badge and banner edges (--warn) and the no-drawing frame (--edge) ≥ 3:1', () => {
+    for (const bg of ['ground', 'panel', 'raised']) expect(contrast(t('warn'), t(bg)), bg).toBeGreaterThanOrEqual(3);
+    expect(contrast(t('edge'), t('panel'))).toBeGreaterThanOrEqual(3);
   });
   it('--edge is never a text colour; danger text never sits on --raised', () => {
     const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map((m) => [m[1]!.trim(), m[2]!] as const);
@@ -133,7 +147,7 @@ const CASES: [string, AppState][] = [
 ];
 function zones(): AppState {
   const s = defaultState();
-  s.conditions.species = ['alu-alu', 'tenggiri', 'kerapu'];
+  s.conditions.species = ['pickhandle-barracuda', 'tenggiri', 'orange-spotted-grouper'];
   return s;
 }
 // every fill a label can sit on: panel, water gradient (both stops), seabed, the ground band above the water

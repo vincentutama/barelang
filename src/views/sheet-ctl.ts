@@ -2,8 +2,9 @@
 // existing parameter rail becomes a half-height bottom sheet (dialog) opened from the action bar or a diagram hotspot.
 // No cloning, no DOM moves. Outside sheet mode, open() just focuses the control in the rail (desktop / landscape).
 import type { AppState, Level, RigKind } from '../types';
-import { speciesById } from '../data/species';
+import { displayName, speciesById } from '../data/species';
 import { fmtOz } from '../diagram/closeup';
+import { gradeText } from '../data/egi';
 import { runChecks } from '../tackle/checks';
 import { checkIcon } from './tackle';
 import type { Pane } from './viewer';
@@ -19,6 +20,7 @@ const SHORT_RIG: Record<RigKind, string> = {
   speedJig: 'Speed jig',
   microJig: 'Micro jig',
   inchiku: 'Inchiku',
+  egi: 'Egi',
 };
 const SHORT_ROD: Record<string, string> = {
   micro: 'Micro jig',
@@ -27,6 +29,8 @@ const SHORT_ROD: Record<string, string> = {
   tai: 'Tai rubber',
   bottom: 'Bottom',
   livebait: 'Live bait',
+  eging: 'Eging',
+  tiprun: 'Tip-run',
 };
 const SHORT_REEL: Record<string, string> = {
   sp3000: 'Spin 3000',
@@ -57,13 +61,15 @@ export function actValue(route: SheetRoute, group: string, s: AppState): string 
       case 'targets': {
         const ids = s.conditions.species;
         if (!ids.length) return 'None';
-        const first = speciesById(ids[0]!)?.name ?? ids[0]!;
+        const sp0 = speciesById(ids[0]!);
+        const first = sp0 ? displayName(sp0) : ids[0]!;
         return ids.length > 1 ? `${first} +${ids.length - 1}` : first;
       }
       case 'rig': {
         const r = s.rig;
         if (r.kind === 'paternoster') return `${fmtOz(r.sinkerOz)} oz`;
         if (r.kind === 'float') return `Bait ${r.stopperToBaitM} m`;
+        if (r.kind === 'egi') return r.method === 'cast' ? `Egi ${gradeText(r.grade)}` : `TR ${gradeText(r.grade)}${r.sinkerG ? ` +${r.sinkerG} g` : ''}`;
         return `${r.jigGrams} g`;
       }
     }

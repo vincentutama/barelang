@@ -133,8 +133,8 @@ describe('sanitize', () => {
   });
   it('drops unknown species and dedupes', () => {
     const d = defaultState();
-    d.conditions.species = ['kerapu', 'shark', 'kerapu', 'gt'];
-    expect(sanitize(d).conditions.species).toEqual(['kerapu', 'gt']);
+    d.conditions.species = ['orange-spotted-grouper', 'shark', 'orange-spotted-grouper', 'gt'];
+    expect(sanitize(d).conditions.species).toEqual(['orange-spotted-grouper', 'gt']);
   });
   it('unknown enums/ids fall back to defaults', () => {
     const s = sanitize({
@@ -425,12 +425,12 @@ describe('decodeShare sanitizes hostile but valid JSON', () => {
   });
   it('drops unknown species and bad strings, clamps numbers', () => {
     const d = defaultState() as unknown as Record<string, any>;
-    d.conditions.species = ['<img src=x onerror=alert(1)>', 'kerapu'];
+    d.conditions.species = ['<img src=x onerror=alert(1)>', 'orange-spotted-grouper'];
     d.conditions.depthM = 999;
     d.rig.hookSize = '<script>';
     d.rig.sinkerOz = -5;
     const s = decodeShare(enc(JSON.stringify(d)))!;
-    expect(s.conditions.species).toEqual(['kerapu']);
+    expect(s.conditions.species).toEqual(['orange-spotted-grouper']);
     expect(s.conditions.depthM).toBe(40);
     expect(pat(s).hookSize).toBe('4/0');
     expect(pat(s).sinkerOz).toBe(1);

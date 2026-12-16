@@ -1,28 +1,36 @@
 import type { RigKind, Species, SpeciesGroup } from '../types';
 import type { FishParams } from '../fish/params';
 
-// Spec §4.6 + CP7 (.agent/SPECIES.md table A). Ids of the first 12 are frozen (share links + saved state use them);
-// their zones / needsWire / rigs / colours are unchanged. colours: spec §9, best first. `fish` = drawing params
-// (src/fish/render.ts). Facts (names, sizes, biology) live in species-info.ts, which only the Fish tab loads.
+// Spec §4.6 + CP7 (.agent/SPECIES.md table A) + CP9b (SPECIES.md "CP9 additions", PLAN-SPECIES binding steps).
+// Array slots of the first 12 are frozen; CP9b renamed 5 ids in place (old ids resolve via species-aliases.ts, never
+// stored). zones / needsWire / rigs / colours of the old rows are unchanged. colours: spec §9, best first. `fish` =
+// drawing params (src/fish/render.ts). Facts (names, sizes, biology) live in species-info.ts, which only the Fish tab
+// loads. The 9 know-and-release rays/sharks live in species-release.ts (Fish tab only, never a designer target).
 
 const REEF_C = ['glow', 'orange-gold', 'pink'];
 const PEL_C = ['silver-blue', 'pink-silver', 'silver'];
 const SMALL_C = ['gold', 'glow', 'pink'];
 
-type Row = Omit<Species, 'local' | 'fish'>;
-const row = (r: Row, fish: FishParams): Species => ({ ...r, local: r.english, fish });
+type Row = Omit<Species, 'local' | 'fish' | 'kind' | 'target'> & Partial<Pick<Species, 'kind' | 'target'>>;
+const row = (r: Row, fish?: FishParams): Species => ({
+  kind: 'fish',
+  target: true,
+  ...r,
+  local: r.english,
+  ...(fish ? { fish } : {}),
+});
 const rigs = (...k: RigKind[]): RigKind[] => k;
 
 export const SPECIES: readonly Species[] = [
   row(
-    { id: 'kerapu', name: 'Kerapu', english: 'Orange-spotted grouper', sci: 'Epinephelus coioides', group: 'reef', size: 'medium', zone: 'bottom', needsWire: false, rigs: rigs('paternoster', 'slowPitch', 'microJig', 'inchiku'), colours: REEF_C },
+    { id: 'orange-spotted-grouper', name: 'Kerapu', english: 'Orange-spotted grouper', sci: 'Epinephelus coioides', group: 'reef', size: 'medium', zone: 'bottom', needsWire: false, rigs: rigs('paternoster', 'slowPitch', 'microJig', 'inchiku'), colours: REEF_C },
     { depth: 0.29, peak: 0.4, nose: 0.55, brow: 0.05, mouth: 'large', tail: 'rounded', tailSize: 0.85, ped: 0.11, eye: 0.04,
       dorsal: [[0.28, 0.9, 0.06, 0.6]], anal: [0.66, 0.88, 0.08], pec: 0.14,
       c: { back: '#6E5E44', mid: '#A8946E', belly: '#DCD0B4', fin: '#5E4E36' },
       marks: [{ k: 'bars', n: 4, from: 0.3, to: 0.95, w: 6, c: '#3E3222', a: 0.45, slant: 4 }, { k: 'spots', gap: 4.8, r: 0.95, c: '#C9783A', a: 0.9 }] },
   ),
   row(
-    { id: 'kakap-merah', name: 'Kakap merah', english: 'Malabar red snapper', sci: 'Lutjanus malabaricus', group: 'reef', size: 'medium', zone: 'bottom', needsWire: false, rigs: rigs('paternoster', 'slowPitch', 'inchiku'), colours: REEF_C },
+    { id: 'malabar-red-snapper', name: 'Kakap merah', english: 'Malabar red snapper', sci: 'Lutjanus malabaricus', group: 'reef', size: 'medium', zone: 'bottom', needsWire: false, rigs: rigs('paternoster', 'slowPitch', 'inchiku'), colours: REEF_C },
     { depth: 0.38, peak: 0.36, nose: 0.4, brow: -0.45, mouth: 'large', tail: 'truncate', ped: 0.1, eye: 0.045,
       dorsal: [[0.33, 0.88, 0.08, 0.62]], anal: [0.67, 0.86, 0.1],
       c: { back: '#B23A32', mid: '#D45C4A', belly: '#F2A890', fin: '#C4443A' }, marks: [] },
@@ -70,7 +78,7 @@ export const SPECIES: readonly Species[] = [
       marks: [{ k: 'scutes', c: '#2A3034' }, { k: 'spots', from: 0.3, to: 0.6, gap: 9, r: 0.6, c: '#111111', a: 0.6 }] },
   ),
   row(
-    { id: 'alu-alu', name: 'Alu-alu', english: 'Pickhandle barracuda', sci: 'Sphyraena jello', group: 'pelagic', size: 'medium', zone: 'surface', needsWire: true, rigs: rigs('float', 'speedJig'), colours: PEL_C },
+    { id: 'pickhandle-barracuda', name: 'Alu-alu', english: 'Pickhandle barracuda', sci: 'Sphyraena jello', group: 'pelagic', size: 'medium', zone: 'surface', needsWire: true, rigs: rigs('float', 'speedJig'), colours: PEL_C },
     { depth: 0.13, peak: 0.5, nose: 0.05, brow: 0, mouth: 'large', underbite: true, tail: 'forked', tailSize: 1.6, ped: 0.04, eye: 0.03, bodyLen: 84,
       dorsal: [[0.36, 0.46, 0.06], [0.66, 0.74, 0.06]], anal: [0.66, 0.75, 0.06], pec: 0.09,
       c: { back: '#5A7680', mid: '#B8C6CC', belly: '#EEF2F2', fin: '#C8A838', tail: '#D8B840' },
@@ -99,7 +107,7 @@ export const SPECIES: readonly Species[] = [
   ),
   // ---- CP7 additions (SPECIES.md table A rows 13–25) ----
   row(
-    { id: 'whiptail', name: 'Whiptail', english: 'Butterfly whiptail', sci: 'Pentapodus setosus', group: 'small', size: 'small', zone: 'bottom', needsWire: false, rigs: rigs('microJig', 'paternoster'), colours: SMALL_C },
+    { id: 'whiptail-bream', name: 'Whiptail', english: 'Butterfly whiptail', sci: 'Pentapodus setosus', group: 'small', size: 'small', zone: 'bottom', needsWire: false, rigs: rigs('microJig', 'paternoster'), colours: SMALL_C },
     { depth: 0.22, peak: 0.38, nose: 0.3, brow: 0, mouth: 'small', tail: 'forked', ped: 0.06, eye: 0.06, filament: 24, bodyLen: 76,
       dorsal: [[0.28, 0.86, 0.05]], anal: [0.62, 0.84, 0.05], pec: 0.1,
       c: { back: '#9A8466', mid: '#D8CCBA', belly: '#F6F2EC', fin: '#E4B4B8', tail: '#E8B0B8' },
@@ -182,22 +190,69 @@ export const SPECIES: readonly Species[] = [
       marks: [{ k: 'bars', n: 8, from: 0.1, to: 0.98, w: 2.4, c: '#1E1E1E', a: 0.55 }] },
   ),
   row(
-    { id: 'kuwe', name: 'Kuwe', english: 'Bigeye trevally', sci: 'Caranx sexfasciatus', group: 'pelagic', size: 'medium', zone: 'mid', needsWire: false, rigs: rigs('speedJig', 'microJig', 'float'), colours: PEL_C },
+    { id: 'bigeye-trevally', name: 'Kuwe', english: 'Bigeye trevally', sci: 'Caranx sexfasciatus', group: 'pelagic', size: 'medium', zone: 'mid', needsWire: false, rigs: rigs('speedJig', 'microJig', 'float'), colours: PEL_C },
     { depth: 0.35, peak: 0.36, nose: 0.6, brow: 0.45, mouth: 'large', tail: 'forked', tailSize: 1.1, ped: 0.05, eye: 0.058, opSpot: true,
       dorsal: [[0.3, 0.42, 0.04], [0.47, 0.88, 0.11]], anal: [0.52, 0.88, 0.1],
       c: { back: '#4A6270', mid: '#B4C2CA', belly: '#EEF2F4', fin: '#34444E' },
       marks: [{ k: 'scutes', c: '#22303A' }] },
   ),
+  // ---- CP9b additions (SPECIES.md CP9-B / CP9-C; ids final) ----
+  row(
+    { id: 'crimson-snapper', name: 'Kakap merah (crimson)', nameVaries: true, english: 'Crimson snapper', sci: 'Lutjanus erythropterus', group: 'reef', size: 'medium', zone: 'bottom', needsWire: false, rigs: rigs('paternoster', 'slowPitch', 'inchiku'), colours: REEF_C },
+    { depth: 0.36, peak: 0.36, nose: 0.45, brow: -0.3, mouth: 'large', tail: 'truncate', ped: 0.1, eye: 0.052,
+      dorsal: [[0.33, 0.88, 0.08, 0.62]], anal: [0.67, 0.86, 0.1],
+      c: { back: '#C04A52', mid: '#E2928E', belly: '#F4DCD6', fin: '#CC4048', tail: '#A8303A' },
+      marks: [{ k: 'stripes', n: 7, w: 0.6, c: '#B4444C', a: 0.35 }] },
+  ),
+  row(
+    { id: 'yellowspotted-trevally', name: 'Kuwe macan', nameVaries: true, english: 'Yellowspotted trevally', sci: 'Carangoides fulvoguttatus', group: 'pelagic', size: 'large', zone: 'mid', needsWire: false, rigs: rigs('speedJig', 'slowPitch', 'float'), colours: PEL_C },
+    { depth: 0.3, peak: 0.38, nose: 0.5, brow: 0.3, mouth: 'medium', tail: 'forked', tailSize: 1.15, ped: 0.05, eye: 0.045,
+      dorsal: [[0.3, 0.42, 0.04], [0.47, 0.88, 0.1]], anal: [0.52, 0.88, 0.09],
+      c: { back: '#5A7480', mid: '#C4D0D4', belly: '#EEF2F2', fin: '#C8B040', tail: '#C0B448' },
+      marks: [{ k: 'spots', from: 0.2, to: 0.7, gap: 6, r: 0.9, c: '#D8B030', a: 0.9 }, { k: 'scutes', c: '#4A5A62' }] },
+  ),
+  row(
+    { id: 'coastal-trevally', name: 'Sagai', nameVaries: true, english: 'Coastal trevally', sci: 'Carangoides coeruleopinnatus', group: 'pelagic', size: 'small', zone: 'bottom', needsWire: false, rigs: rigs('microJig', 'paternoster'), colours: PEL_C },
+    { depth: 0.44, peak: 0.36, nose: 0.6, brow: 0.5, mouth: 'small', tail: 'forked', tailSize: 1.05, ped: 0.05, eye: 0.05,
+      dorsal: [[0.3, 0.42, 0.04], [0.47, 0.88, 0.1]], anal: [0.52, 0.88, 0.09],
+      c: { back: '#6A8490', mid: '#CAD6DA', belly: '#F2F4F4', fin: '#B8C4A0' },
+      marks: [{ k: 'scutes', c: '#5A6A70' }] },
+  ),
+  // Cephalopods: egi rig only. TODO(CP9d): target: true + rigs ['egi'] once the egi rig exists; CP9c drawings: `art` (src/fish/render-ceph.ts).
+  row({ id: 'pencil-squid', name: 'Cumi-cumi', english: 'Pencil squid', sci: 'Uroteuthis spp.', sciGroup: true, kind: 'cephalopod', target: true, group: 'squid', size: 'small', zone: 'mid', needsWire: false, rigs: ['egi'], colours: [],
+    art: { k: 'squid', mantleL: 0.62, mantleD: 0.2, fin: 'rear', finL: 0.5, arms: 8, tentacles: 2, eye: 0.05, c: { mantle: '#E2AE9C', spots: '#9A3A2A' } } }),
+  row({ id: 'bigfin-reef-squid', name: 'Sotong', nameVaries: true, english: 'Bigfin reef squid', sci: 'Sepioteuthis lessoniana', kind: 'cephalopod', target: true, group: 'squid', size: 'medium', zone: 'mid', needsWire: false, rigs: ['egi'], colours: [],
+    art: { k: 'squid', mantleL: 0.6, mantleD: 0.3, fin: 'long', finL: 0.9, arms: 8, tentacles: 2, eye: 0.06, c: { mantle: '#C4AEA6', spots: '#7A4A5A', finLine: '#ECE6F2' } } }),
+  row({ id: 'cuttlefish', name: 'Sotong', english: 'Cuttlefish', sci: 'Sepiidae', sciGroup: true, kind: 'cephalopod', target: true, group: 'squid', size: 'medium', zone: 'bottom', needsWire: false, rigs: ['egi'], colours: [],
+    art: { k: 'cuttle', mantleL: 0.64, mantleD: 0.46, fin: 'skirt', finL: 1, arms: 8, tentacles: 2, eye: 0.055, c: { mantle: '#94704E', spots: '#4A3424', finLine: '#E8D8B0' } } }),
 ];
 
-export const SPECIES_IDS: readonly string[] = SPECIES.map((s) => s.id);
+/** Designer targets (picker, advice, presets, share). Release species and rig-less entries are never in it. */
+export const TARGET_IDS: readonly string[] = SPECIES.filter((s) => s.target).map((s) => s.id);
 
-/** Picker + glossary order (SPECIES keeps the old ids first for stable share links). */
+/** Fish-tab order + group labels. The `rays` ids live in species-release.ts (lazy, Fish tab only). */
 export const SPECIES_GROUPS: readonly { id: SpeciesGroup; label: string; ids: readonly string[] }[] = [
-  { id: 'reef', label: 'Reef & bottom', ids: ['kerapu', 'sunu', 'kakap-merah', 'jenahak', 'kakap-bakau', 'tanda', 'gerut', 'kaci', 'lencam', 'siakap'] },
-  { id: 'small', label: 'Small fish', ids: ['kerisi', 'whiptail', 'pasir', 'kunyit', 'selar', 'kembung', 'dingkis', 'bulus'] },
-  { id: 'pelagic', label: 'Pelagic & trevally', ids: ['talang', 'tenggiri', 'gt', 'gerong', 'kuwe', 'alu-alu', 'cobia'] },
+  { id: 'reef', label: 'Reef & bottom', ids: ['orange-spotted-grouper', 'sunu', 'malabar-red-snapper', 'crimson-snapper', 'jenahak', 'kakap-bakau', 'tanda', 'gerut', 'kaci', 'lencam', 'siakap'] },
+  { id: 'small', label: 'Small fish', ids: ['kerisi', 'whiptail-bream', 'pasir', 'kunyit', 'selar', 'kembung', 'dingkis', 'bulus'] },
+  { id: 'pelagic', label: 'Pelagic & trevally', ids: ['talang', 'tenggiri', 'gt', 'gerong', 'bigeye-trevally', 'yellowspotted-trevally', 'coastal-trevally', 'pickhandle-barracuda', 'cobia'] },
+  { id: 'squid', label: 'Squid & cuttlefish', ids: ['pencil-squid', 'bigfin-reef-squid', 'cuttlefish'] },
+  { id: 'rays', label: 'Rays & sharks', ids: ['bluespotted-ribbontail-ray', 'bluespotted-maskray', 'whitespotted-whipray', 'broad-cowtail-ray', 'reticulate-whipray', 'ocellated-eagle-ray', 'giant-guitarfish', 'bottlenose-wedgefish', 'blacktip-reef-shark'] },
 ];
+
+/** The designer's picker rows: SPECIES_GROUPS cut to TARGET_IDS (empty groups dropped). */
+export const PICKER_GROUPS: readonly { id: SpeciesGroup; label: string; ids: readonly string[] }[] = SPECIES_GROUPS.map((g) => ({
+  ...g,
+  ids: g.ids.filter((id) => TARGET_IDS.includes(id)),
+})).filter((g) => g.ids.length > 0);
+
+const NAME_COUNT = new Map<string, number>();
+for (const s of SPECIES) NAME_COUNT.set(s.name, (NAME_COUNT.get(s.name) ?? 0) + 1);
+
+/** The label everywhere a species is named: `name`, or "{english} · {name}" when two entries share the name
+ *  (the two "Sotong"; English first, user decision CP9a). Release names are all unique (species-data test). */
+export function displayName(sp: Pick<Species, 'name' | 'english'>): string {
+  return (NAME_COUNT.get(sp.name) ?? 0) > 1 ? `${sp.english} · ${sp.name}` : sp.name;
+}
 
 export function speciesById(id: string): Species | undefined {
   return SPECIES.find((s) => s.id === id);

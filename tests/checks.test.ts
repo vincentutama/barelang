@@ -79,6 +79,9 @@ describe('per-preset levels (PLAN CP2 table)', () => {
     // guide-only presets (PLAN CP4): every row ok
     ['spj-reef', ['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok'], 'Set drag to 2.8–3.4 kg (approx.)'],
     ['inchiku-reef', ['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok'], 'Set drag to 2.3–2.7 kg (approx.)'],
+    // CP9d egi presets (guide-only): every row ok
+    ['cumi-dermaga', ['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok'], 'Set drag to 1.1–1.4 kg (approx.)'],
+    ['sotong-tiprun', ['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok'], 'Set drag to 1.1–1.4 kg (approx.)'],
   ];
   it.each(table)('%s', (id, levels, dragDetail) => {
     const rows = runChecks(make(id));
@@ -214,7 +217,7 @@ describe('wire', () => {
     expectLevel(make('tenggiri-live', (s) => void (flt(s).wire.on = false)), 'wire', 'warn'));
   it('ok paternoster, no toothy species', () => expectLevel(make('kerapu-reef'), 'wire', 'ok'));
   it('warn paternoster, alu-alu, wire off (D5)', () =>
-    expectLevel(make('kerapu-reef', (s) => void s.conditions.species.push('alu-alu')), 'wire', 'warn'));
+    expectLevel(make('kerapu-reef', (s) => void s.conditions.species.push('pickhandle-barracuda')), 'wire', 'warn'));
   it('jig with tenggiri is ok but suggests a short wire', () => {
     const r = expectLevel(make('talang-speed', (s) => void s.conditions.species.push('tenggiri')), 'wire', 'ok');
     expect(r.detail).toMatch(/wire/);

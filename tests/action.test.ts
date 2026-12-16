@@ -1,8 +1,8 @@
 // CP5.7a (PLAN 4.X): pure motion scripts (pose.ts) and the camera (project.ts).
 import { describe, expect, it } from 'vitest';
-import type { RigKind } from '../src/types';
-import type { ActionCtx, PhaseId, Pose } from '../src/action/pose';
+import type { ActionCtx, ActionKind, PhaseId, Pose } from '../src/action/pose';
 import {
+  actionKindOf,
   actionPhases,
   actionSteps,
   actionSummary,
@@ -15,31 +15,33 @@ import {
 } from '../src/action/pose';
 import { fitDistance, makeCamera } from '../src/action/project';
 
-const KINDS: RigKind[] = ['slowPitch', 'speedJig', 'microJig', 'inchiku', 'paternoster', 'float'];
+const KINDS: ActionKind[] = ['slowPitch', 'speedJig', 'microJig', 'inchiku', 'paternoster', 'float', 'egiCast', 'egiTiprun'];
 const DEPTHS = [8, 18, 40];
 const CURRENTS = { slack: 0.1, strong: 1.0 };
 const FIELDS = ['h', 'x', 'tilt', 'roll', 'rod', 'slack', 'k', 'tc', 'index', 'crank'] as const;
 
-const cases: [RigKind, number, string, ActionCtx][] = [];
+const cases: [ActionKind, number, string, ActionCtx][] = [];
 for (const kind of KINDS)
   for (const d of DEPTHS)
     for (const [cn, ms] of Object.entries(CURRENTS))
       cases.push([kind, d, cn, { depthM: d, currentMs: ms, stopperToBaitM: 3, hooks: 2 }]);
 
 /** All poses over two cycles at 60 fps. */
-function frames(kind: RigKind, ctx: ActionCtx): Pose[] {
+function frames(kind: ActionKind, ctx: ActionCtx): Pose[] {
   const T = cycleSeconds(kind, ctx);
   const n = Math.ceil((2 * T) / (1 / 60));
   return Array.from({ length: n + 1 }, (_, i) => jigPose(kind, i / 60, ctx));
 }
 
-const ORDER: Record<RigKind, PhaseId[]> = {
+const ORDER: Record<ActionKind, PhaseId[]> = {
   slowPitch: ['lift', 'flutter'],
   speedJig: ['drop', 'jerk'],
   microJig: ['twitch', 'pause'],
   inchiku: ['wind', 'drop', 'touch'],
   paternoster: ['hold', 'lift', 'tick'],
   float: ['drift', 'take', 'dropback', 'set'],
+  egiCast: ['drop', 'jerk', 'fall', 'wind'],
+  egiTiprun: ['jerk', 'stay', 'take', 'drop'],
 };
 
 describe.each(cases)('%s at %i m, %s current', (kind, depth, _c, ctx) => {
@@ -103,7 +105,7 @@ describe.each(cases)('%s at %i m, %s current', (kind, depth, _c, ctx) => {
 
 describe('cadence pins', () => {
   const ctx = (d: number): ActionCtx => ({ depthM: d, currentMs: 0.6, stopperToBaitM: 3, hooks: 2 });
-  const hs = (kind: RigKind, c: ActionCtx) => frames(kind, c).map((p) => p.h);
+  const hs = (kind: ActionKind, c: ActionCtx) => frames(kind, c).map((p) => p.h);
 
   it('slow pitch: lift rise 0.5–1.2 m and the flutter lasts > 3 × the lift', () => {
     for (const d of DEPTHS) {
@@ -233,15 +235,17 @@ describe('camera (project.ts)', () => {
 });
 
 describe('K2 reel crank', () => {
-  const TURNS: Record<RigKind, (d: number) => number> = {
+  const TURNS: Record<ActionKind, (d: number) => number> = {
     slowPitch: () => 1,
     speedJig: (d) => actionPhases('speedJig', { depthM: d, currentMs: 0.6, stopperToBaitM: 3, hooks: 2 }).length - 1,
     microJig: () => 2,
     inchiku: () => 10,
     paternoster: () => 0,
     float: () => 2,
+    egiCast: () => 12, // 2 jerks + wind in
+    egiTiprun: () => 5, // 5 jerks
   };
-  const STILL: PhaseId[] = ['drop', 'flutter', 'pause', 'hold', 'drift', 'take', 'dropback', 'touch', 'tick'];
+  const STILL: PhaseId[] = ['drop', 'flutter', 'pause', 'hold', 'drift', 'take', 'dropback', 'touch', 'tick', 'fall', 'stay'];
   it.each(cases)('%s at %i m, %s current: monotonic, whole turns per cycle, still while not winding', (kind, depth, _c, ctx) => {
     const T = cycleSeconds(kind, ctx);
     const all = frames(kind, ctx).filter((_, i) => i / 60 < T - 1e-6);
@@ -261,5 +265,39 @@ describe('K2 reel crank', () => {
       else expect(b - a, p.id).toBeCloseTo({ lift: 1, jerk: 1, twitch: 0.5, wind: 10, set: 2 }[p.id as 'lift'] ?? -1, 4);
       t += p.dur;
     }
+  });
+});
+
+// CP9d step 20: egi motions (visual timings are not facts, so no seconds are ever printed)
+describe('egi action (CP9d)', () => {
+  const ctx = (d: number, fallS?: number): ActionCtx => ({ depthM: d, currentMs: 0.3, stopperToBaitM: 3, hooks: 2, fallS });
+  it('maps the rig to the method', () => {
+    expect(actionKindOf({ kind: 'egi', method: 'cast', grade: 2.5, sink: 'standard', sinkerG: 0 })).toBe('egiCast');
+    expect(actionKindOf({ kind: 'egi', method: 'tiprun', grade: 3.5, sink: 'standard', sinkerG: 15 })).toBe('egiTiprun');
+    expect(actionKindOf({ kind: 'microJig', jigGrams: 20, material: 'lead', colour: 'glow', assist: 'front' })).toBe('microJig');
+  });
+  it('cast: sink, 2 jerks of 0.4 s (+1 m each), a 3 s fall back to the bottom', () => {
+    const c = ctx(5, 25);
+    const ph = actionPhases('egiCast', c);
+    expect(ph.filter((p) => p.id === 'jerk').map((p) => p.dur)).toEqual([0.4, 0.4]);
+    expect(ph.find((p) => p.id === 'fall')!.dur).toBe(3);
+    const t1 = ph[0]!.dur;
+    expect(jigPose('egiCast', t1 - 1e-9, c).h).toBeCloseTo(0, 6);
+    expect(jigPose('egiCast', t1 + 0.4 - 1e-9, c).h).toBeCloseTo(1, 6);
+    expect(jigPose('egiCast', t1 + 0.8 - 1e-9, c).h).toBeCloseTo(2, 6);
+    expect(jigPose('egiCast', t1 + 3.8 - 1e-9, c).h).toBeCloseTo(0, 6);
+  });
+  it('tip-run: 5 jerk-lifts, then a 6 s stay while the egi drifts sideways', () => {
+    const c = ctx(20);
+    const ph = actionPhases('egiTiprun', c);
+    expect(ph.filter((p) => p.id === 'jerk')).toHaveLength(5);
+    expect(ph.find((p) => p.id === 'stay')!.dur).toBe(6);
+    const stay0 = phaseMiddle('egiTiprun', c, 5) - 3;
+    expect(jigPose('egiTiprun', stay0 + 6 - 1e-6, c).x).toBeGreaterThan(jigPose('egiTiprun', stay0 + 1e-6, c).x + 0.5);
+  });
+  it('summary sentences from the plan; the steps print no seconds', () => {
+    expect(actionSummary('egiCast', ctx(5, 25))).toBe('Cast, let it sink (≈ 25 s), jerk-jerk, let it fall: squid take on the fall.');
+    expect(actionSummary('egiTiprun', ctx(20))).toBe('Jerk about 5 times, stop and hold; watch the rod tip during the stay.');
+    for (const k of ['egiCast', 'egiTiprun'] as const) for (const l of actionSteps(k, ctx(20, 100))) expect(l).not.toMatch(/\d s\b|\(\d/);
   });
 });

@@ -1,18 +1,21 @@
 // Share link, WhatsApp/share text, key numbers and the 1080×1920 PNG export (spec §8, PLAN CP5 §4.3).
 // Pure helpers first; the DOM/canvas code runs only from click handlers.
-import type { AppState, Level } from './types';
+import type { AppState, EgiRig, Level } from './types';
+import { egiGrams, egiSpm, gradeText, spmText } from './data/egi';
+import { egiFallSeconds } from './physics';
 import { encodeShare } from './state';
 import { CLARITIES, CURRENTS, JIG_RANGES, RIG_LABELS, isJigKind, limitDeg } from './data/rigs';
-import { speciesById } from './data/species';
+import { displayName, speciesById } from './data/species';
 import { targetsText } from './species-advice';
 import { rodById } from './data/rods';
 import { reelById } from './data/reels';
 import { mainBreakLb } from './data/lines';
 import { dragSettingKg } from './physics';
 import { leanFor, leanLevel, recommendFor } from './tackle/checks';
-import { CLOSEUP_H, CLOSEUP_W, closeupSvg } from './diagram/closeup';
+import { CLOSEUP_H, CLOSEUP_W, closeupSvg, loadEgiCloseup } from './diagram/closeup';
 import { WATER_H, WATER_W, waterviewSvg } from './diagram/waterview';
 import { COLOURS, SYSTEM_FONT } from './diagram/shared';
+import { egiLabel } from './diagram/egi';
 
 export interface KeyNumbers {
   rigLabel: string;
@@ -25,9 +28,21 @@ export interface KeyNumbers {
   recommended: string; // '4 oz' | '120 g' | 'None holds' | '—'
   drag: string; // '3.4–4.1 kg'
   note: string; // the note under the designer strip ('' if none)
+  /** the four strip / PNG rows (label, value); every rig but the egi: Line out · Offset · Recommended · Drag */
+  rows: [string, string][];
+  /** the assumptions line of the PNG footer */
+  foot: string;
 }
 
 const fmt1 = (x: number) => String(Number(x.toFixed(1)));
+const FOOT = 'Estimate: straight line, same current at every depth, anchored boat. Check it against real trips.';
+const FOOT_EGI = 'Estimate: maker sink rates (Yamashita), straight line, same current at every depth. Approx.: check it on the water.';
+const stdRows = (k: Pick<KeyNumbers, 'lineOut' | 'offset' | 'recommended' | 'drag'>): [string, string][] => [
+  ['Line out', k.lineOut],
+  ['Offset', k.offset],
+  ['Recommended', k.recommended],
+  ['Drag (approx.)', k.drag],
+];
 const LEVEL_WORD: Record<Level, string> = { ok: 'OK', warn: 'Leaning', bad: 'Too much' };
 
 /** One source for the designer strip, the share text and the PNG. */
@@ -39,17 +54,19 @@ export function keyNumbers(s: AppState): KeyNumbers {
     drag: `${low.toFixed(1)}–${high.toFixed(1)} kg`,
   };
   if (s.rig.kind === 'float') {
+    const k = { lineOut: '—', offset: '—', recommended: '—', drag: base.drag };
     return {
       ...base,
+      ...k,
       lean: '—',
       word: 'N/A',
       level: 'na',
-      lineOut: '—',
-      offset: '—',
-      recommended: '—',
       note: `Not applicable: the float holds the bait at ${fmt1(s.rig.stopperToBaitM)} m; let it drift back with the current.`,
+      rows: stdRows(k),
+      foot: FOOT,
     };
   }
+  if (s.rig.kind === 'egi') return egiNumbers(s, s.rig, base);
   const lean = leanFor(s)!;
   const level = leanLevel(lean, s.rig.kind);
   const rec = recommendFor(s);
@@ -68,15 +85,72 @@ export function keyNumbers(s: AppState): KeyNumbers {
       }
     }
   }
+  const k = {
+    lineOut: lean.holds ? `${fmt1(lean.lineOutM)} m` : '—',
+    offset: lean.holds ? `${fmt1(lean.offsetM)} m` : '—',
+    recommended,
+    drag: base.drag,
+  };
+  return {
+    ...base,
+    ...k,
+    lean: lean.holds ? `${Math.round(lean.deg)}°` : '—',
+    word: lean.holds ? LEVEL_WORD[level] : "Won't hold",
+    level,
+    note,
+    rows: stdRows(k),
+    foot: FOOT,
+  };
+}
+
+/** CP9d step 19: egi / sink / fall time when casting (no lean); lean, line out and the sinker for tip-run. All approx. */
+function egiNumbers(s: AppState, r: EgiRig, base: { rigLabel: string; limitDeg: number; drag: string }): KeyNumbers {
+  const g = egiGrams(r);
+  if (r.method === 'cast') {
+    const spm = egiSpm(r)!;
+    const fall = `${Math.round(egiFallSeconds(s.conditions.depthM, spm))} s`;
+    return {
+      ...base,
+      lean: '—',
+      word: 'N/A',
+      level: 'na',
+      lineOut: '—',
+      offset: '—',
+      recommended: '—',
+      note: `Casting: the egi free-falls ≈ ${fall} to the bottom (approx.); jerk, jerk, then let it fall.`,
+      rows: [
+        ['Egi', `${gradeText(r.grade)}${g !== null ? ` · ${g} g` : ''}`],
+        ['Sink (approx.)', `${spmText(spm)} s/m`],
+        ['Fall (approx.)', fall],
+        ['Drag (approx.)', base.drag],
+      ],
+      foot: FOOT_EGI,
+    };
+  }
+  const lean = leanFor(s)!;
+  const level = leanLevel(lean, 'egi');
+  const rec = recommendFor(s);
+  const recommended = rec?.value == null ? 'None holds' : `${rec.value} g`;
+  let note = '';
+  if (rec?.value == null) note = 'Nothing up to 60 g holds — thinner braid or wait for slower water.';
+  else if (rec.value > r.sinkerG) note = `Clip on a ${rec.value} g TR sinker to keep the line within 45° (approx.).`;
+  const lineOut = lean.holds ? `${fmt1(lean.lineOutM)} m` : '—';
   return {
     ...base,
     lean: lean.holds ? `${Math.round(lean.deg)}°` : '—',
     word: lean.holds ? LEVEL_WORD[level] : "Won't hold",
     level,
-    lineOut: lean.holds ? `${fmt1(lean.lineOutM)} m` : '—',
+    lineOut,
     offset: lean.holds ? `${fmt1(lean.offsetM)} m` : '—',
     recommended,
     note,
+    rows: [
+      ['Line out', lineOut],
+      ['Egi + sinker', `${(g ?? 0) + r.sinkerG} g`],
+      ['Sinker (model)', recommended],
+      ['Drag (approx.)', base.drag],
+    ],
+    foot: FOOT_EGI,
   };
 }
 
@@ -84,7 +158,12 @@ export function keyNumbers(s: AppState): KeyNumbers {
 export function conditionsText(s: AppState): string {
   const c = s.conditions;
   const cur = CURRENTS[c.current];
-  const species = c.species.map((id) => speciesById(id)?.name ?? id).join(', ');
+  const species = c.species
+    .map((id) => {
+      const sp = speciesById(id);
+      return sp ? displayName(sp) : id;
+    })
+    .join(', ');
   return [
     `${c.depthM} m`,
     `${cur.label.replace(/ \(.*\)$/, '')} (${cur.ms} m/s)`,
@@ -118,7 +197,11 @@ export function shareText(s: AppState, url: string): string {
   const targets = targetsText(s.conditions.species);
   const l1 = `Barelang Rig Designer: ${k.rigLabel}, ${s.conditions.depthM} m, ${cur.label.replace(/ \(.*\)$/, '').toLowerCase()} current (${cur.ms} m/s).${targets ? ` Targets: ${targets}.` : ''}`;
   let l2: string;
-  if (k.level === 'na') l2 = `Line lean: not applicable (float rig), drag ${k.drag} (approx.).`;
+  if (s.rig.kind === 'egi' && s.rig.method === 'cast')
+    l2 = `${egiLabel(s.rig)}: free fall ${k.rows[2]![1]} to the bottom, drag ${k.drag} (approx.).`;
+  else if (s.rig.kind === 'egi')
+    l2 = `${egiLabel(s.rig)}${s.rig.sinkerG ? ` + ${s.rig.sinkerG} g sinker` : ''}: line lean ${k.lean} (${k.word}, aim ≤ 45°), ${k.lineOut} out, drag ${k.drag} (approx.).`;
+  else if (k.level === 'na') l2 = `Line lean: not applicable (float rig), drag ${k.drag} (approx.).`;
   else if (k.lean === '—') l2 = `Line lean: won't hold bottom, recommended ${k.recommended}, drag ${k.drag} (approx.).`;
   else l2 = `Line lean ${k.lean} (${k.word}), ${k.lineOut} out, recommended ${k.recommended}, drag ${k.drag} (approx.).`;
   return `${l1}\n${l2}\n${url}`;
@@ -218,6 +301,7 @@ function panelWith(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: numb
 /** Render the share image. appAddress e.g. 'localhost:4173/barelang-rig-designer/'. */
 export async function exportPng(s: AppState, appAddress: string): Promise<Blob> {
   const k = keyNumbers(s);
+  if (s.rig.kind === 'egi') await loadEgiCloseup(); // CP9d: the egi drawing is a lazy chunk
   // diagrams at their target box size so the SVG is rasterised sharp, not scaled up from 360 px
   const cuW = 480;
   const cuH = Math.round((cuW * CLOSEUP_H) / CLOSEUP_W); // 640
@@ -261,15 +345,10 @@ export async function exportPng(s: AppState, appAddress: string): Promise<Blob> 
   ctx.fillText(k.word, nx, 466, nw);
   ctx.fillStyle = COLOURS.muted;
   ctx.font = font(400, 28);
-  ctx.fillText(k.level === 'na' ? 'line lean (float rig)' : `line lean, limit ${k.limitDeg}°`, nx, 502, nw);
-  const rows: [string, string][] = [
-    ['Line out', k.lineOut],
-    ['Offset', k.offset],
-    ['Recommended', k.recommended],
-    ['Drag (approx.)', k.drag],
-  ];
+  const naText = s.rig.kind === 'egi' ? 'line lean (casting: free fall)' : 'line lean (float rig)';
+  ctx.fillText(k.level === 'na' ? naText : `line lean, limit ${k.limitDeg}°`, nx, 502, nw);
   let y = 552;
-  for (const [label, value] of rows) {
+  for (const [label, value] of k.rows) {
     ctx.fillStyle = COLOURS.muted;
     ctx.font = font(400, 28);
     ctx.fillText(label, nx, y, nw);
@@ -299,7 +378,7 @@ export async function exportPng(s: AppState, appAddress: string): Promise<Blob> 
   }
   ctx.fillStyle = COLOURS.muted;
   ctx.font = font(400, 26);
-  ctx.fillText('Estimate: straight line, same current at every depth, anchored boat. Check it against real trips.', 48, fy, 984);
+  ctx.fillText(k.foot, 48, fy, 984);
   ctx.fillStyle = COLOURS.accent;
   ctx.fillText(appAddress, 48, fy + 40, 984);
 

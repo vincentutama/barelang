@@ -2,6 +2,10 @@
 import { describe, expect, it } from 'vitest';
 import { PHOTOS, type Photo } from '../src/data/photos';
 import { SPECIES, SPECIES_GROUPS } from '../src/data/species';
+import { RELEASE_SPECIES } from '../src/data/species-release';
+import { SPECIES_ALIASES } from '../src/data/species-aliases';
+
+const ALL = [...SPECIES, ...RELEASE_SPECIES];
 import { cardPhoto, creditHtml, dialogInnerHtml, photoHtml } from '../src/fish/photo';
 
 const LICENCES = new Set([
@@ -15,7 +19,11 @@ const photos = Object.entries(PHOTOS).filter((e): e is [string, Photo] => e[1] !
 describe('photos data (CP8p)', () => {
   it('every species id has an entry (photo or null), glossary order, nothing extra', () => {
     expect(Object.keys(PHOTOS)).toEqual(SPECIES_GROUPS.flatMap((g) => g.ids));
-    for (const sp of SPECIES) expect(PHOTOS[sp.id], sp.id).not.toBeUndefined();
+    expect(Object.keys(PHOTOS)).toHaveLength(40);
+    for (const sp of ALL) expect(PHOTOS[sp.id], sp.id).not.toBeUndefined();
+  });
+  it('CP9b: no alias id as a key', () => {
+    for (const a of Object.keys(SPECIES_ALIASES)) expect(Object.hasOwn(PHOTOS, a), a).toBe(false);
   });
   it('licence is allowed; licenceUrl https creativecommons.org, null only for Public domain', () => {
     for (const [id, p] of photos) {
@@ -33,26 +41,41 @@ describe('photos data (CP8p)', () => {
         expect(url.search + url.hash, id).toBe('');
       }
   });
-  it('wikimedia widths are standard (960px-/250px- or original)', () => {
+  it('CP9e size rule: Commons src is a 960px- thumb, or 500px- when the original is narrower (never the original); thumb 250px- or original', () => {
     for (const [id, p] of photos) {
       if (p.source !== 'Wikimedia Commons') continue;
       const thumbOrOrig = (u: string, w: number) =>
         /\/commons\/thumb\//.test(u) ? new RegExp(`/${w}px-[^/]+$`).test(u) : /\/commons\/[0-9a-f]\/[0-9a-f]{2}\/[^/]+$/.test(u);
-      expect(thumbOrOrig(p.src, 960), `${id} src`).toBe(true);
+      const m = p.src.match(/^https:\/\/thumb\.wikimedia\.org\/wikipedia\/commons\/thumb\/.+\/(960|500)px-[^/]+$/);
+      expect(m, `${id} src ${p.src}`).not.toBeNull();
+      if (m![1] === '500') expect(p.w, `${id} 500px- thumb width`).toBe(500);
       expect(thumbOrOrig(p.thumb, 250), `${id} thumb`).toBe(true);
     }
   });
-  it('0 < w ≤ 960, integers', () => {
-    for (const [id, p] of photos)
+  it('CP9e size rule: iNaturalist src is "medium" (long side 500, keeps the detail image ≈ ≤ 150 kB) or "large" (≤ 1024)', () => {
+    for (const [id, p] of photos) {
+      if (p.source !== 'iNaturalist') continue;
+      const m = p.src.match(/\/(medium|large)\.jpe?g$/);
+      expect(m, `${id} src`).not.toBeNull();
+      expect(Math.max(p.w, p.h), id).toBe(m![1] === 'medium' ? 500 : Math.max(p.w, p.h));
+      expect(Math.max(p.w, p.h), id).toBeLessThanOrEqual(1024);
+    }
+  });
+  it('0 < w ≤ 960 (Commons; a portrait file may be taller), integers', () => {
+    for (const [id, p] of photos) {
       for (const n of [p.w, p.h]) {
         expect(Number.isInteger(n), id).toBe(true);
         expect(n, id).toBeGreaterThan(0);
-        expect(n, id).toBeLessThanOrEqual(960);
       }
+      if (p.source === 'Wikimedia Commons') {
+        expect(p.w, id).toBeLessThanOrEqual(960);
+        if (p.h > 960) expect(p.w, `${id} portrait`).toBeLessThan(p.h);
+      }
+    }
   });
   it('alt starts with the english name', () => {
     for (const [id, p] of photos) {
-      const english = SPECIES.find((s) => s.id === id)!.english.replace(/\s*\(.*\)$/, '');
+      const english = ALL.find((s) => s.id === id)!.english.replace(/\s*\(.*\)$/, '');
       expect(p.alt.startsWith(`${english}, `), `${id}: ${p.alt}`).toBe(true);
     }
   });
@@ -72,7 +95,7 @@ describe('photos data (CP8p)', () => {
 });
 
 describe('photo markup (CP8p)', () => {
-  const p = PHOTOS.kerapu!;
+  const p = PHOTOS['orange-spotted-grouper']!;
   it('photoHtml attrs + rel=noopener + null text', () => {
     const h = photoHtml(p);
     expect(h).toMatch(/^<figure class="fd-photo"><div class="fd-ph-frame"><button type="button" class="fd-ph-btn" aria-haspopup="dialog">/);

@@ -1,7 +1,7 @@
 // All domain types (spec §3, PLAN §3.2 + D5).
-import type { FishParams } from './fish/params';
+import type { CephParams, FishParams, RayParams } from './fish/params';
 
-export type RigKind = 'paternoster' | 'float' | 'slowPitch' | 'speedJig' | 'microJig' | 'inchiku';
+export type RigKind = 'paternoster' | 'float' | 'slowPitch' | 'speedJig' | 'microJig' | 'inchiku' | 'egi';
 export type JigKind = 'slowPitch' | 'speedJig' | 'microJig' | 'inchiku';
 export type CurrentKey = 'slack' | 'light' | 'moderate' | 'strong' | 'spring';
 export type Clarity = 'murky' | 'green' | 'clear';
@@ -56,7 +56,18 @@ export interface JigRig {
   assist: 'front' | 'front+tail';
 }
 
-export type Rig = PaternosterRig | FloatRig | JigRig;
+/** CP9d squid jig (egi). grade = 号 size; sink only for casting; sinkerG = clip-on tip-run sinker (0 for casting). */
+export type EgiGrade = 2 | 2.5 | 3 | 3.5 | 4;
+export type EgiSink = 'shallow' | 'standard' | 'deep';
+export interface EgiRig {
+  kind: 'egi';
+  method: 'cast' | 'tiprun';
+  grade: EgiGrade;
+  sink: EgiSink;
+  sinkerG: number;
+}
+
+export type Rig = PaternosterRig | FloatRig | JigRig | EgiRig;
 
 export interface Tackle {
   rodId: RodId;
@@ -84,7 +95,7 @@ export interface CheckResult {
 
 // ---- Data types ----
 
-export type RodId = 'micro' | 'spj' | 'speed' | 'tai' | 'bottom' | 'livebait';
+export type RodId = 'micro' | 'spj' | 'speed' | 'tai' | 'bottom' | 'livebait' | 'eging' | 'tiprun';
 export type ReelId = 'sp3000' | 'sp4000' | 'sp6000' | 'sp8000' | 'oh-small' | 'oh-mid';
 
 export interface Range {
@@ -112,24 +123,36 @@ export interface ReelType {
   capacities: { pe: number; m: number }[];
 }
 
-export type SpeciesGroup = 'reef' | 'small' | 'pelagic';
+export type SpeciesGroup = 'reef' | 'small' | 'pelagic' | 'squid' | 'rays';
 export type SizeClass = 'small' | 'medium' | 'large';
+export type SpeciesKind = 'fish' | 'ray' | 'shark' | 'cephalopod';
 
 export interface Species {
   id: string;
-  /** label shown in the app (the local name anglers use around Batam) */
+  /** label shown in the app (the local name anglers use around Batam); see displayName() for duplicates */
   name: string;
+  /** the local name is uncertain for Batam → rendered with "(name varies)" (SPECIES.md "?") */
+  nameVaries?: true;
   /** kept = english (alias; the UI used it before CP7) */
   local: string;
   english: string;
+  /** "Uroteuthis spp." / "Sepiidae" only with sciGroup (genus/family entry; the photo caption names the pictured species) */
   sci: string;
+  sciGroup?: true;
+  kind: SpeciesKind;
+  /** designer target: picker, species advice, presets, share. false = Fish tab only (know-and-release, or no rig yet) */
+  target: boolean;
   group: SpeciesGroup;
-  size: SizeClass;
+  /** targets only (SPECIES.md size rule) */
+  size?: SizeClass;
   zone: 'bottom' | 'mid' | 'surface';
   needsWire: boolean;
   rigs: RigKind[];
-  colours: string[]; // JIG_COLOURS ids, best first (PLAN 4.Y)
-  fish: FishParams;
+  colours: string[]; // JIG_COLOURS ids, best first (PLAN 4.Y); empty = no colour advice
+  /** side-view drawing params (fish + shark, src/fish/render.ts); rays and cephalopods use `art` */
+  fish?: FishParams;
+  /** CP9c top-view ray / cephalopod drawing params (src/fish/render-ray.ts, render-ceph.ts) */
+  art?: RayParams | CephParams;
 }
 
 export type Zone = Species['zone'];

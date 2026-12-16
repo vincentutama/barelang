@@ -1,13 +1,16 @@
 // CP7b: diagram hotspot layer + hotTarget table (PLAN 4.CP7 7b).
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import type { AppState, RigKind } from '../src/types';
 import { RIG_KINDS, defaultRig } from '../src/data/rigs';
 import { defaultState } from '../src/state';
-import { CLOSEUP_H, CLOSEUP_W, closeupSvg } from '../src/diagram/closeup';
+import { CLOSEUP_H, CLOSEUP_W, closeupSvg, loadEgiCloseup } from '../src/diagram/closeup';
 import { WATER_H, WATER_W, waterviewSvg } from '../src/diagram/waterview';
 import { HOT_MIN } from '../src/hot';
 import { hotTarget } from '../src/hot-target';
 import { targetZones } from '../src/species-advice';
+
+// CP9d: the egi close-up is a lazy chunk
+beforeAll(() => loadEgiCloseup());
 
 type Rect = { id: string; x: number; y: number; w: number; h: number };
 function rects(svg: string): Rect[] {
@@ -45,15 +48,24 @@ function expectedCloseup(s: AppState): string[] {
   } else if (r.kind === 'float') {
     ids.push('float', 'ball-sinker', 'bait', 'hook-1');
     if (r.wire.on) ids.push('wire');
-  } else ids.push('jig', 'assist');
+  } else if (r.kind === 'egi') ids.push('egi', 'kanna', r.method === 'tiprun' && r.sinkerG > 0 ? 'tr-sinker' : 'keel');
+  else ids.push('jig', 'assist');
   return ids.sort();
 }
 function expectedWater(s: AppState): string[] {
   return ['water', 'boat', 'depth', 'current', 'line', 'reef', ...targetZones(s.conditions.species).map((z) => `zone-${z}`)].sort();
 }
 
-const SPECIES = [[], ['kerapu'], ['kerapu', 'tenggiri', 'alu-alu']];
+const SPECIES = [[], ['orange-spotted-grouper'], ['orange-spotted-grouper', 'tenggiri', 'pickhandle-barracuda']];
 const CASES: [string, AppState][] = [];
+// CP9d: tip-run with and without a sinker, with squid targets
+for (const sinkerG of [0, 15])
+  for (const species of [[], ['bigfin-reef-squid', 'cuttlefish']]) {
+    const s = defaultState();
+    s.rig = { kind: 'egi', method: 'tiprun', grade: 3.5, sink: 'standard', sinkerG };
+    s.conditions.species = species;
+    CASES.push([`egi tiprun sinker=${sinkerG} sp=${species.length}`, s]);
+  }
 for (const kind of RIG_KINDS)
   for (const wire of [false, true])
     for (const wl of kind === 'paternoster' ? [false, true] : [false])
@@ -99,8 +111,8 @@ describe('hotTarget', () => {
     expect(hotTarget('depth', s)).toEqual({ route: 'designer', group: 'conditions', field: 'depth' });
     expect(hotTarget('current', s)).toEqual({ route: 'designer', group: 'conditions', field: 'current' });
     expect(hotTarget('water', s)).toEqual({ route: 'designer', group: 'conditions', field: 'clarity' });
-    expect(hotTarget('zone-bottom', s)).toEqual({ route: 'designer', group: 'targets', field: 'sp-kerapu' });
-    expect(hotTarget('reef', s)).toEqual({ route: 'designer', group: 'targets', field: 'sp-kerapu' });
+    expect(hotTarget('zone-bottom', s)).toEqual({ route: 'designer', group: 'targets', field: 'sp-orange-spotted-grouper' });
+    expect(hotTarget('reef', s)).toEqual({ route: 'designer', group: 'targets', field: 'sp-orange-spotted-grouper' });
     expect(hotTarget('sinker', s)).toEqual({ route: 'designer', group: 'rig', field: 'sinker-oz' });
     expect(hotTarget('weak-link', s)).toEqual({ route: 'designer', group: 'rig', field: 'wl-on' });
     expect(hotTarget('hook-1', s)).toEqual({ route: 'designer', group: 'rig', field: 'hook-size' });
@@ -119,6 +131,19 @@ describe('hotTarget', () => {
     expect(hotTarget('braid', s)).toEqual({ route: 'tackle', group: 'line' });
     expect(hotTarget('nope', s)).toBeNull();
   });
+  it('CP9d egi hotspots', () => {
+    const c = defaultState();
+    c.rig = { kind: 'egi', method: 'cast', grade: 2.5, sink: 'standard', sinkerG: 0 };
+    const t = structuredClone(c);
+    t.rig = { kind: 'egi', method: 'tiprun', grade: 3.5, sink: 'standard', sinkerG: 15 };
+    expect(hotTarget('egi', c)).toEqual({ route: 'designer', group: 'rig', field: 'egi-grade' });
+    expect(hotTarget('kanna', c)?.field).toBe('egi-grade');
+    expect(hotTarget('keel', c)?.field).toBe('egi-sink');
+    expect(hotTarget('keel', t)?.field).toBe('egi-sinker');
+    expect(hotTarget('tr-sinker', t)?.field).toBe('egi-sinker');
+    expect(hotTarget('line', t)?.field).toBe('egi-sinker');
+    expect(hotTarget('line', c)?.field).toBe('egi-grade');
+  });
   it('zone without species → Targets, no field', () => {
     const e = defaultState();
     e.conditions.species = [];
@@ -132,6 +157,7 @@ describe('hotTarget', () => {
       speedJig: 'jig-g',
       microJig: 'jig-g',
       inchiku: 'jig-g',
+      egi: 'egi-grade', // casting (the default egi); tip-run → egi-sinker
     };
     for (const k of RIG_KINDS) {
       const x = defaultState();

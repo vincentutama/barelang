@@ -1,11 +1,22 @@
 // Pure compatibility rules (spec §6, PLAN CP2). No DOM.
-import type { AppState, CheckResult, Level, Rig, RigKind, RodType, WeightMaterial } from '../types';
-import { leanAngle, OZ, recommendJigGrams, recommendSinkerOz, dragSettingKg, withinLimit } from '../physics';
+import type { AppState, CheckResult, EgiRig, Level, Rig, RigKind, RodType, WeightMaterial } from '../types';
+import {
+  egiFallSeconds,
+  leanAngle,
+  OZ,
+  recommendJigGrams,
+  recommendSinkerOz,
+  recommendTipRunSinkerG,
+  dragSettingKg,
+  withinLimit,
+} from '../physics';
 import type { LeanResult } from '../physics';
 import { LEADER_LB, PE_TABLE, mainBreakLb, mainDiameterMm, peEquivalent } from '../data/lines';
 import { RODS, rodById } from '../data/rods';
 import { CURRENTS, limitDeg } from '../data/rigs';
-import { speciesById } from '../data/species';
+import { displayName, speciesById } from '../data/species';
+import { egiGrams, egiName, egiSpm, gradeText, spmText } from '../data/egi';
+import { reelById } from '../data/reels';
 
 export const CHECK_TITLES = {
   'rod-weight': 'Rod weight range',
@@ -33,6 +44,11 @@ export function rigWeight(rig: Rig): { grams: number; material: WeightMaterial }
       return { grams: rig.sinkerOz * OZ, material: 'lead' };
     case 'float':
       return { grams: rig.ballSinkerOz * OZ, material: 'lead' };
+    case 'egi': {
+      // egi (or TR egi) + clip-on sinker, as lead; the 2.0 egi has no sourced weight
+      const g = egiGrams(rig);
+      return g === null ? null : { grams: g + rig.sinkerG, material: 'lead' };
+    }
     default:
       return { grams: rig.jigGrams, material: rig.material };
   }
@@ -42,9 +58,10 @@ function speedOf(state: AppState): number {
   return CURRENTS[state.conditions.current]?.ms ?? CURRENTS.moderate.ms;
 }
 
-/** Lean for the state's rig, or null when physics is N/A (float rig, D4). */
+/** Lean for the state's rig, or null when physics is N/A (float rig, D4; casting egi: it free-falls on a slack line). */
 export function leanFor(state: AppState): LeanResult | null {
   if (state.rig.kind === 'float') return null;
+  if (state.rig.kind === 'egi' && state.rig.method === 'cast') return null;
   const w = rigWeight(state.rig);
   if (!w) return null;
   return leanAngle(state.conditions.depthM, speedOf(state), mainDiameterMm(state.tackle.main), w.grams, w.material);
@@ -57,6 +74,11 @@ export function recommendFor(state: AppState): { unit: 'oz' | 'g'; value: number
   const depth = state.conditions.depthM;
   const v = speedOf(state);
   if (rig.kind === 'float') return null;
+  if (rig.kind === 'egi') {
+    if (rig.method === 'cast') return null;
+    // CP9d: the lightest TR sinker (g) that keeps the line within 45°
+    return { unit: 'g', value: recommendTipRunSinkerG(depth, v, d, egiGrams(rig) ?? 0, 45) };
+  }
   if (rig.kind === 'paternoster') return { unit: 'oz', value: recommendSinkerOz(depth, v, d, 30) };
   return { unit: 'g', value: recommendJigGrams(depth, v, d, rig.material, 25) };
 }
@@ -66,6 +88,7 @@ export function leanLevel(lean: LeanResult | null, kind: RigKind): Level {
   if (lean === null) return 'ok';
   if (!lean.holds) return 'bad';
   if (withinLimit(lean.deg, limitDeg(kind))) return 'ok';
+  if (kind === 'egi') return 'warn'; // CP9d step 18: tip-run over 45° = warn (only "no hold" is bad)
   return Math.round(lean.deg) <= 45 ? 'warn' : 'bad';
 }
 
@@ -76,12 +99,31 @@ function rodOf(state: AppState): RodType {
 function weightLabel(rig: Rig): string {
   if (rig.kind === 'paternoster') return `${fmt(rig.sinkerOz, 2)} oz sinker`;
   if (rig.kind === 'float') return `${fmt(rig.ballSinkerOz, 2)} oz ball sinker`;
+  if (rig.kind === 'egi') return rig.sinkerG ? `${egiName(rig)} + ${rig.sinkerG} g sinker` : egiName(rig);
   return `${fmt(rig.jigGrams, 0)} g jig`;
 }
 
 // ---- Rules ----
 
+/** CP9d step 18: the method's rod first, then the egi (+ sinker) grams against the rod's range (2.0: ok by grade). */
+function egiRodWeight(state: AppState, rig: EgiRig): CheckResult {
+  const rod = rodOf(state);
+  const want = rig.method === 'cast' ? 'eging' : 'tiprun';
+  const wantRod = rodById(want)!;
+  const how = rig.method === 'cast' ? 'Casting an egi' : 'Tip-run';
+  if (rod.id !== want)
+    return row('rod-weight', 'warn', `${how} needs the ${wantRod.name} rod (${wantRod.lengthFt}, ${wantRod.power}). Pick it in Tackle.`);
+  const w = rigWeight(rig);
+  const { min, max } = rod.weightG;
+  if (!w) return row('rod-weight', 'ok', `Egi ${gradeText(rig.grade)} suits the ${rod.name} rod (${rod.weightNote}).`);
+  const what = `${weightLabel(rig)} (≈ ${fmt(w.grams, 0)} g, approx.)`;
+  if (w.grams >= min && w.grams <= max) return row('rod-weight', 'ok', `${what} is inside the rod's ${min}–${max} g range.`);
+  const dir = w.grams < min ? `Go up to at least ${min} g` : `Go down to ${max} g or less`;
+  return row('rod-weight', 'warn', `${what} is outside the rod's ${min}–${max} g range. ${dir}.`);
+}
+
 function rodWeight(state: AppState): CheckResult {
+  if (state.rig.kind === 'egi') return egiRodWeight(state, state.rig);
   const rod = rodOf(state);
   const w = rigWeight(state.rig)!.grams;
   const { min, max } = rod.weightG;
@@ -120,7 +162,22 @@ function rodPe(state: AppState): CheckResult {
   return row('rod-pe', level, `${name} is outside this rod's ${range}. ${fix}, or pick a different rod.`);
 }
 
+/** CP9d step 18: eging leaders are 1.5–3 号 (≈ 6–12 lb), 0.5–1.5 m. */
+function egiLeader(state: AppState): CheckResult {
+  const { leader } = state.tackle;
+  const base = `${leader.lb} lb ${leader.material} leader, ${leader.lengthM} m.`;
+  const lbLevel: Level = leader.lb <= 12 ? 'ok' : leader.lb < 20 ? 'warn' : 'bad';
+  const lenLevel: Level = leader.lengthM <= 1.5 ? 'ok' : 'warn';
+  const notes: string[] = [];
+  if (lbLevel !== 'ok') notes.push('Heavier than the 1.5–3 号 eging leader: use 6–12 lb (approx.).');
+  if (lenLevel !== 'ok') notes.push('Longer than the usual 0.5–1.5 m.');
+  const level: Level = lbLevel === 'bad' ? 'bad' : lbLevel === 'warn' || lenLevel === 'warn' ? 'warn' : 'ok';
+  if (level === 'ok') return row('leader-ratio', 'ok', `${base} Right for eging (1.5–3 号, 0.5–1.5 m).`);
+  return row('leader-ratio', level, `${base} ${notes.join(' ')}`);
+}
+
 function leaderRatio(state: AppState): CheckResult {
+  if (state.rig.kind === 'egi') return egiLeader(state);
   const { leader, main } = state.tackle;
   const mainLb = mainBreakLb(main);
   const r = round2(leader.lb / mainLb);
@@ -138,6 +195,7 @@ function leaderRatio(state: AppState): CheckResult {
 
 function weakLink(state: AppState): CheckResult {
   const { rig } = state;
+  if (rig.kind === 'egi') return row('weak-link', 'ok', 'Not used on an egi.');
   if (rig.kind !== 'paternoster') return row('weak-link', 'ok', 'No weak link on this rig.');
   if (!rig.weakLink.on)
     return row('weak-link', 'warn', 'No weak link: a snagged sinker costs the whole rig. Turn it on, ~20 cm of lighter line.');
@@ -151,6 +209,7 @@ function weakLink(state: AppState): CheckResult {
 
 function snoodTangle(state: AppState): CheckResult {
   const { rig } = state;
+  if (rig.kind === 'egi') return row('snood-tangle', 'ok', 'Not used on an egi.');
   if (rig.kind !== 'paternoster') return row('snood-tangle', 'ok', 'Not applicable: no snoods on this rig.');
   if (rig.hooks === 1) return row('snood-tangle', 'ok', 'Not applicable: a single hook cannot tangle with another.');
   const r = rig.snoodCm / rig.hookSpacingCm;
@@ -180,6 +239,7 @@ function leanCheck(state: AppState): CheckResult {
       'ok',
       `Not applicable: the float holds the bait at ${fmt(rig.stopperToBaitM)} m; let it drift back with the current.`,
     );
+  if (rig.kind === 'egi') return egiLean(state, rig);
   const lean = leanFor(state)!;
   const level = leanLevel(lean, rig.kind);
   const lim = limitDeg(rig.kind);
@@ -199,7 +259,31 @@ function leanCheck(state: AppState): CheckResult {
   return row('lean', level, `${nums} Over the ${lim}° limit${level === 'bad' ? ' by a lot' : ''}. ${fix}`);
 }
 
+/** CP9d step 18: casting = free fall time (approx.); tip-run = the 45° line (Yamashita), else the lightest TR sinker. */
+function egiLean(state: AppState, rig: EgiRig): CheckResult {
+  if (rig.method === 'cast') {
+    const spm = egiSpm(rig)!;
+    const t = egiFallSeconds(state.conditions.depthM, spm);
+    return row('lean', 'ok', `Free fall ≈ ${fmt(t, 0)} s to the bottom (${spmText(spm)} s/m, approx.). No lean limit while casting.`);
+  }
+  const lean = leanFor(state)!;
+  const rec = recommendFor(state);
+  const fix =
+    rec?.value != null
+      ? rec.value > rig.sinkerG
+        ? `Clip on a ${rec.value} g TR sinker (approx.), or ask the boat which weight to use.`
+        : 'Ask the boat which weight to use.'
+      : 'Nothing up to 60 g holds: try thinner braid, or wait for slower water.';
+  if (!lean.holds) return row('lean', 'bad', `The ${weightLabel(rig)} can't get down in this current. ${fix}`);
+  const deg = Math.round(lean.deg);
+  const nums = `${deg}° from vertical, ${fmt(lean.lineOutM)} m of line out (approx.).`;
+  if (withinLimit(lean.deg, 45)) return row('lean', 'ok', `${nums} Within the 45° tip-run line.`);
+  return row('lean', 'warn', `${nums} Over the 45° tip-run line. ${fix}`);
+}
+
 function capacity(state: AppState): CheckResult {
+  if (state.rig.kind === 'egi' && reelById(state.tackle.reelId)?.type === 'overhead')
+    return row('capacity', 'warn', 'Eging uses a 2500–3000 spinning reel: pick Spinning 3000.');
   const depth = state.conditions.depthM;
   const lean = leanFor(state);
   const base = state.rig.kind === 'float' ? depth : lean && lean.holds ? lean.lineOutM : 2 * depth;
@@ -215,9 +299,10 @@ function wire(state: AppState): CheckResult {
   const toothy = state.conditions.species
     .map((id) => speciesById(id))
     .filter((s) => s?.needsWire)
-    .map((s) => s!.name);
+    .map((s) => displayName(s!));
   const needed = toothy.length > 0;
   const { rig } = state;
+  if (rig.kind === 'egi') return row('wire', 'ok', 'Not used on an egi.');
   if (rig.kind === 'float' || rig.kind === 'paternoster') {
     if (rig.wire.on) return row('wire', 'ok', `Wire trace on (${rig.wire.cm} cm).`);
     if (!needed) return row('wire', 'ok', 'No toothy species selected, so no wire needed.');

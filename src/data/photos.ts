@@ -1,6 +1,6 @@
-// Real-life photos for the Fish tab (PLAN-PHOTOS CP8p). Hotlinked from the source, never copied into the repo.
+// Real-life photos for the Fish tab (PLAN-PHOTOS CP8p, PHOTOS-CP9 CP9b). Hotlinked from the source, never copied into the repo.
 // Generated from the Wikimedia Commons API (author/licence/size are API data, not typed by hand); ID checks in
-// .agent/PHOTOS.md. `null` = no verified photo yet. Imported only from views/fish.ts (lazy fish chunk).
+// .agent/PHOTOS.md and PROGRESS (CP9b). `null` = no verified photo yet. Imported only from views/fish.ts (lazy fish chunk).
 
 export type Licence =
   | 'Public domain'
@@ -34,11 +34,11 @@ export interface Photo {
 
 /** One entry per species id, glossary order. */
 export const PHOTOS: Readonly<Record<string, Photo | null>> = {
-  kerapu: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/6/61/Epinephelus_coioides_Thailand.jpg",
+  'orange-spotted-grouper': {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Epinephelus_coioides_Thailand.jpg/500px-Epinephelus_coioides_Thailand.jpg",
     thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Epinephelus_coioides_Thailand.jpg/250px-Epinephelus_coioides_Thailand.jpg",
-    w: 640,
-    h: 480,
+    w: 500,
+    h: 375,
     alt: "Orange-spotted grouper, fresh specimen, side view",
     author: "Sahat Ratmuangkhwang",
     licence: "CC BY 3.0",
@@ -58,7 +58,7 @@ export const PHOTOS: Readonly<Record<string, Photo | null>> = {
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Leopard_Coralgrouper,_Thailand_imported_from_iNaturalist_photo_328446756.jpg",
     source: "Wikimedia Commons"
   },
-  'kakap-merah': {
+  'malabar-red-snapper': {
     src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Lutjanus_malabaricus_%28FDA_164%29.jpg/960px-Lutjanus_malabaricus_%28FDA_164%29.jpg",
     thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Lutjanus_malabaricus_%28FDA_164%29.jpg/250px-Lutjanus_malabaricus_%28FDA_164%29.jpg",
     w: 960,
@@ -71,11 +71,23 @@ export const PHOTOS: Readonly<Record<string, Photo | null>> = {
     source: "Wikimedia Commons",
     note: "reference specimen"
   },
+  'crimson-snapper': {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/LutjErthy.png/500px-LutjErthy.png",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/LutjErthy.png/250px-LutjErthy.png",
+    w: 500,
+    h: 316,
+    alt: "Crimson snapper, fresh specimen with a ruler, side view",
+    author: "Hamid Badar Osmany",
+    licence: "CC BY 3.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/3.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:LutjErthy.png",
+    source: "Wikimedia Commons"
+  },
   jenahak: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/a/a4/LutjanusJohniiRLS.jpg",
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/LutjanusJohniiRLS.jpg/500px-LutjanusJohniiRLS.jpg",
     thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/LutjanusJohniiRLS.jpg/250px-LutjanusJohniiRLS.jpg",
-    w: 950,
-    h: 633,
+    w: 500,
+    h: 333,
     alt: "Golden snapper, live fish underwater, side view",
     author: "Rick Stuart-Smith / Reef Life Survey",
     licence: "CC BY 3.0",
@@ -84,10 +96,10 @@ export const PHOTOS: Readonly<Record<string, Photo | null>> = {
     source: "Wikimedia Commons"
   },
   'kakap-bakau': {
-    src: "https://upload.wikimedia.org/wikipedia/commons/d/d6/Lutjanus_argentimaculatus_Taiwan.png",
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Lutjanus_argentimaculatus_Taiwan.png/500px-Lutjanus_argentimaculatus_Taiwan.png",
     thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Lutjanus_argentimaculatus_Taiwan.png/250px-Lutjanus_argentimaculatus_Taiwan.png",
-    w: 937,
-    h: 470,
+    w: 500,
+    h: 251,
     alt: "Mangrove jack, live adult underwater, side view",
     author: "呂一起(Lu i-chi)",
     licence: "CC BY 4.0",
@@ -157,10 +169,10 @@ export const PHOTOS: Readonly<Record<string, Photo | null>> = {
     note: "aquarium"
   },
   kerisi: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/3/3e/Nemipterus_japonicus_Pakistan.png",
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Nemipterus_japonicus_Pakistan.png/500px-Nemipterus_japonicus_Pakistan.png",
     thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Nemipterus_japonicus_Pakistan.png/250px-Nemipterus_japonicus_Pakistan.png",
-    w: 600,
-    h: 284,
+    w: 500,
+    h: 237,
     alt: "Japanese threadfin bream, fresh specimen, side view",
     author: "Hamid Badar Osmany",
     licence: "CC BY-SA 3.0",
@@ -168,7 +180,7 @@ export const PHOTOS: Readonly<Record<string, Photo | null>> = {
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Nemipterus_japonicus_Pakistan.png",
     source: "Wikimedia Commons"
   },
-  whiptail: {
+  'whiptail-bream': {
     src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Butterfly_whiptail_%28Pentapodus_setosus%29_%2841471642691%29.jpg/960px-Butterfly_whiptail_%28Pentapodus_setosus%29_%2841471642691%29.jpg",
     thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Butterfly_whiptail_%28Pentapodus_setosus%29_%2841471642691%29.jpg/250px-Butterfly_whiptail_%28Pentapodus_setosus%29_%2841471642691%29.jpg",
     w: 960,
@@ -229,10 +241,10 @@ export const PHOTOS: Readonly<Record<string, Photo | null>> = {
     source: "Wikimedia Commons"
   },
   dingkis: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/d/d9/Siganus_canaliculatus%2C_Kampuan.jpg",
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Siganus_canaliculatus%2C_Kampuan.jpg/500px-Siganus_canaliculatus%2C_Kampuan.jpg",
     thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Siganus_canaliculatus%2C_Kampuan.jpg/250px-Siganus_canaliculatus%2C_Kampuan.jpg",
-    w: 640,
-    h: 489,
+    w: 500,
+    h: 382,
     alt: "White-spotted rabbitfish, fresh market fish, side view",
     author: "Sahat Ratmuangkhwang",
     licence: "CC BY 3.0",
@@ -241,10 +253,10 @@ export const PHOTOS: Readonly<Record<string, Photo | null>> = {
     source: "Wikimedia Commons"
   },
   bulus: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/f/fd/Sillago_sihama_Thailand.jpg",
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Sillago_sihama_Thailand.jpg/500px-Sillago_sihama_Thailand.jpg",
     thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Sillago_sihama_Thailand.jpg/250px-Sillago_sihama_Thailand.jpg",
-    w: 640,
-    h: 480,
+    w: 500,
+    h: 375,
     alt: "Silver sillago, fresh specimen, side view",
     author: "Sahat Ratmuangkhwang",
     licence: "CC BY 3.0",
@@ -253,10 +265,10 @@ export const PHOTOS: Readonly<Record<string, Photo | null>> = {
     source: "Wikimedia Commons"
   },
   talang: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/7/72/Scomberoides_commersonnianus.jpg",
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Scomberoides_commersonnianus.jpg/500px-Scomberoides_commersonnianus.jpg",
     thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Scomberoides_commersonnianus.jpg/250px-Scomberoides_commersonnianus.jpg",
-    w: 640,
-    h: 480,
+    w: 500,
+    h: 375,
     alt: "Talang queenfish, live school underwater, side view",
     author: "Abdullajid U. Basali",
     licence: "CC BY 3.0",
@@ -301,7 +313,7 @@ export const PHOTOS: Readonly<Record<string, Photo | null>> = {
     source: "Wikimedia Commons",
     note: "aquarium"
   },
-  kuwe: {
+  'bigeye-trevally': {
     src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Bigeye_trevally_%28Caranx_sexfasciatus%29.jpg/960px-Bigeye_trevally_%28Caranx_sexfasciatus%29.jpg",
     thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Bigeye_trevally_%28Caranx_sexfasciatus%29.jpg/250px-Bigeye_trevally_%28Caranx_sexfasciatus%29.jpg",
     w: 960,
@@ -313,7 +325,31 @@ export const PHOTOS: Readonly<Record<string, Photo | null>> = {
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Bigeye_trevally_(Caranx_sexfasciatus).jpg",
     source: "Wikimedia Commons"
   },
-  'alu-alu': {
+  'yellowspotted-trevally': {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Goldspotted_trevally.JPG/960px-Goldspotted_trevally.JPG",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Goldspotted_trevally.JPG/250px-Goldspotted_trevally.JPG",
+    w: 960,
+    h: 454,
+    alt: "Yellowspotted trevally, fresh catch, side view",
+    author: "Kare Kare",
+    licence: "CC BY-SA 3.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Goldspotted_trevally.JPG",
+    source: "Wikimedia Commons"
+  },
+  'coastal-trevally': {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Coastal_trevally_Bali.jpg/960px-Coastal_trevally_Bali.jpg",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Coastal_trevally_Bali.jpg/250px-Coastal_trevally_Bali.jpg",
+    w: 960,
+    h: 472,
+    alt: "Coastal trevally, fresh catch, side view",
+    author: "Kare Kare",
+    licence: "CC BY-SA 3.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Coastal_trevally_Bali.jpg",
+    source: "Wikimedia Commons"
+  },
+  'pickhandle-barracuda': {
     src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Pickhandle_barracuda_%28Sphyraena_jello%29.jpg/960px-Pickhandle_barracuda_%28Sphyraena_jello%29.jpg",
     thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Pickhandle_barracuda_%28Sphyraena_jello%29.jpg/250px-Pickhandle_barracuda_%28Sphyraena_jello%29.jpg",
     w: 960,
@@ -337,5 +373,153 @@ export const PHOTOS: Readonly<Record<string, Photo | null>> = {
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Rachycentron_canadum_(S1015)_(15514961229).jpg",
     source: "Wikimedia Commons",
     note: "juvenile"
+  },
+  'pencil-squid': {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Uroteuthis_duvaucelii_122342233.jpg/960px-Uroteuthis_duvaucelii_122342233.jpg",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Uroteuthis_duvaucelii_122342233.jpg/250px-Uroteuthis_duvaucelii_122342233.jpg",
+    w: 960,
+    h: 720,
+    alt: "Pencil squid, an Indian squid (Uroteuthis duvaucelii), fresh catch, top view",
+    author: "Karim Haddad",
+    licence: "CC BY 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/4.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Uroteuthis_duvaucelii_122342233.jpg",
+    source: "Wikimedia Commons",
+    note: "Indian squid (Uroteuthis duvaucelii), one of the local cumi-cumi"
+  },
+  'bigfin-reef-squid': {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Calamar_de_arrecifes_%28Sepioteuthis_lessoniana%29%2C_Nosy_Iranja%2C_Madagascar%2C_2025-09-17%2C_DD_134.jpg/960px-Calamar_de_arrecifes_%28Sepioteuthis_lessoniana%29%2C_Nosy_Iranja%2C_Madagascar%2C_2025-09-17%2C_DD_134.jpg",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Calamar_de_arrecifes_%28Sepioteuthis_lessoniana%29%2C_Nosy_Iranja%2C_Madagascar%2C_2025-09-17%2C_DD_134.jpg/250px-Calamar_de_arrecifes_%28Sepioteuthis_lessoniana%29%2C_Nosy_Iranja%2C_Madagascar%2C_2025-09-17%2C_DD_134.jpg",
+    w: 960,
+    h: 640,
+    alt: "Bigfin reef squid, live squid at night, side view",
+    author: "Diego Delso",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Calamar_de_arrecifes_(Sepioteuthis_lessoniana),_Nosy_Iranja,_Madagascar,_2025-09-17,_DD_134.jpg",
+    source: "Wikimedia Commons"
+  },
+  cuttlefish: {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Acanthosepion_pharaonis.jpg/960px-Acanthosepion_pharaonis.jpg",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Acanthosepion_pharaonis.jpg/250px-Acanthosepion_pharaonis.jpg",
+    w: 960,
+    h: 783,
+    alt: "Cuttlefish, a live pharaoh cuttlefish (Acanthosepion pharaonis), top view",
+    author: "portioid",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Acanthosepion_pharaonis.jpg",
+    source: "Wikimedia Commons",
+    note: "Pharaoh cuttlefish (Acanthosepion pharaonis)"
+  },
+  'bluespotted-ribbontail-ray': {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Raya_de_arrecife_%28Taeniura_lymma%29%2C_mar_Rojo%2C_Egipto%2C_2023_%28cropped%29.jpg/960px-Raya_de_arrecife_%28Taeniura_lymma%29%2C_mar_Rojo%2C_Egipto%2C_2023_%28cropped%29.jpg",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Raya_de_arrecife_%28Taeniura_lymma%29%2C_mar_Rojo%2C_Egipto%2C_2023_%28cropped%29.jpg/250px-Raya_de_arrecife_%28Taeniura_lymma%29%2C_mar_Rojo%2C_Egipto%2C_2023_%28cropped%29.jpg",
+    w: 960,
+    h: 512,
+    alt: "Bluespotted ribbontail ray, live ray on the sand, top view",
+    author: "Diego Delso",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Raya_de_arrecife_(Taeniura_lymma),_mar_Rojo,_Egipto,_2023_(cropped).jpg",
+    source: "Wikimedia Commons"
+  },
+  'bluespotted-maskray': {
+    src: "https://inaturalist-open-data.s3.amazonaws.com/photos/313188141/medium.jpg",
+    thumb: "https://inaturalist-open-data.s3.amazonaws.com/photos/313188141/small.jpg",
+    w: 500,
+    h: 375,
+    alt: "Bluespotted maskray, live ray on the sand, top view",
+    author: "Pauline Walsh Jacobson",
+    licence: "CC BY 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/4.0",
+    sourceUrl: "https://www.inaturalist.org/observations/179853264",
+    source: "iNaturalist"
+  },
+  'whitespotted-whipray': {
+    src: "https://inaturalist-open-data.s3.amazonaws.com/photos/433976189/medium.jpeg",
+    thumb: "https://inaturalist-open-data.s3.amazonaws.com/photos/433976189/small.jpeg",
+    w: 281,
+    h: 500,
+    alt: "Whitespotted whipray, market catch, top view: white spots on the brown disc and a long banded whip tail",
+    author: "Ashwit Shetty",
+    licence: "CC BY 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/4.0",
+    sourceUrl: "https://www.inaturalist.org/observations/243381041",
+    source: "iNaturalist",
+    note: "market catch, snout under another ray"
+  },
+  'broad-cowtail-ray': {
+    src: "https://inaturalist-open-data.s3.amazonaws.com/photos/263515053/medium.jpeg",
+    thumb: "https://inaturalist-open-data.s3.amazonaws.com/photos/263515053/small.jpeg",
+    w: 500,
+    h: 376,
+    alt: "Broad cowtail ray, live ray in shallow water, top view",
+    author: "stekkelpak (iNaturalist user)",
+    licence: "CC0",
+    licenceUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    sourceUrl: "https://www.inaturalist.org/observations/152634219",
+    source: "iNaturalist"
+  },
+  'reticulate-whipray': {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Reticulate_Whipray_Himantura_uarnak_01.jpg/960px-Reticulate_Whipray_Himantura_uarnak_01.jpg",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Reticulate_Whipray_Himantura_uarnak_01.jpg/250px-Reticulate_Whipray_Himantura_uarnak_01.jpg",
+    w: 960,
+    h: 1275,
+    alt: "Reticulate whipray, fresh specimen at a fish market, top view",
+    author: "Dr. Raju Kasambe",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Reticulate_Whipray_Himantura_uarnak_01.jpg",
+    source: "Wikimedia Commons",
+    note: "fish market"
+  },
+  'ocellated-eagle-ray': {
+    src: "https://inaturalist-open-data.s3.amazonaws.com/photos/19065347/medium.jpg",
+    thumb: "https://inaturalist-open-data.s3.amazonaws.com/photos/19065347/small.jpg",
+    w: 500,
+    h: 375,
+    alt: "Ocellated eagle ray, live ray swimming, top view",
+    author: "Ewout Knoester",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    sourceUrl: "https://www.inaturalist.org/observations/13088235",
+    source: "iNaturalist"
+  },
+  'giant-guitarfish': {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Glaucostegus_typus.jpg/500px-Glaucostegus_typus.jpg",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Glaucostegus_typus.jpg/250px-Glaucostegus_typus.jpg",
+    w: 500,
+    h: 334,
+    alt: "Giant guitarfish, live fish over rocks, side view",
+    author: "Anne Hoggett",
+    licence: "CC BY 3.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/3.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Glaucostegus_typus.jpg",
+    source: "Wikimedia Commons"
+  },
+  'bottlenose-wedgefish': {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Rhynchobatus_australiae_5463280.jpg/960px-Rhynchobatus_australiae_5463280.jpg",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Rhynchobatus_australiae_5463280.jpg/250px-Rhynchobatus_australiae_5463280.jpg",
+    w: 960,
+    h: 662,
+    alt: "Bottlenose wedgefish, live fish over sand, top view",
+    author: "Geoff Shuetrim",
+    licence: "CC BY 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/4.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Rhynchobatus_australiae_5463280.jpg",
+    source: "Wikimedia Commons"
+  },
+  'blacktip-reef-shark': {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Blacktip_reef_shark_%28Carcharhinus_melanopterus%29_Moorea.jpg/960px-Blacktip_reef_shark_%28Carcharhinus_melanopterus%29_Moorea.jpg",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Blacktip_reef_shark_%28Carcharhinus_melanopterus%29_Moorea.jpg/250px-Blacktip_reef_shark_%28Carcharhinus_melanopterus%29_Moorea.jpg",
+    w: 960,
+    h: 640,
+    alt: "Blacktip reef shark, live shark at the surface, side view",
+    author: "Charles J. Sharp",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Blacktip_reef_shark_(Carcharhinus_melanopterus)_Moorea.jpg",
+    source: "Wikimedia Commons"
   },
 };

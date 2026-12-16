@@ -19,7 +19,8 @@ export const MONO_TABLE: readonly { lb: number; diameterMm: number }[] = [
   { lb: 50, diameterMm: 0.7 },
 ];
 
-export const LEADER_LB: readonly number[] = [16, 20, 25, 30, 40, 50, 60, 80];
+// CP9d: 6–12 lb = the 1.5–3 号 eging leaders (usual conversion, approx.)
+export const LEADER_LB: readonly number[] = [6, 8, 10, 12, 16, 20, 25, 30, 40, 50, 60, 80];
 export const LEADER_MATERIALS = ['fluoro', 'nylon'] as const;
 
 function peRow(rating: number) {

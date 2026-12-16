@@ -22,12 +22,26 @@ import {
   isJigKind,
 } from '../data/rigs';
 import type { NumRange } from '../data/rigs';
-import { SPECIES, SPECIES_GROUPS, speciesById } from '../data/species';
+import { PICKER_GROUPS, SPECIES, displayName, speciesById } from '../data/species';
 import { fishUse } from '../fish/use';
 import { colourAdvice, rigFit, speciesAdvice } from '../species-advice';
-import { PRESETS, DEFAULT_PRESET_ID } from '../data/presets';
+import { SETUP_PRESETS, DEFAULT_PRESET_ID } from '../data/presets';
 import { mainBreakLb, mainDiameterMm } from '../data/lines';
-import { lineDragPerM, weightInWaterN } from '../physics';
+import { egiFallSeconds, fallDriftM, lineDragPerM, weightInWaterN } from '../physics';
+import {
+  EGI_GRADES,
+  EGI_METHOD_LABELS,
+  EGI_SINK_LABELS,
+  EGI_SPREAD_NOTE,
+  TIPRUN_GRADES,
+  TIPRUN_RULE,
+  TIPRUN_SINKER_STEPS,
+  egiSpm,
+  gradeText,
+  sinksFor,
+  spmText,
+} from '../data/egi';
+import { egiLabel } from '../diagram/egi';
 import { recommendFor, rigWeight } from '../tackle/checks';
 import { countRender, esc, fmt, focusedId, patchHtmlIfChanged, restoreFocusById, setHtmlCache, setHtmlIfChanged } from './html';
 import { ICONS, mountViewer, viewerHtml } from './viewer';
@@ -229,6 +243,21 @@ const FIELDS: Record<string, Field> = {
     },
     options: () => LIVE_BAITS.map((b) => ({ value: b, label: b === 'selar' ? 'Selar' : 'Tamban' })),
   },
+  'egi-sinker': {
+    type: 'select',
+    label: 'TR sinker (clip-on)',
+    get: (s) => (s.rig.kind === 'egi' && s.rig.method === 'tiprun' ? String(s.rig.sinkerG) : undefined),
+    set: (d, v) => {
+      if (d.rig.kind === 'egi') d.rig.sinkerG = n(v);
+    },
+    options: () => TIPRUN_SINKER_STEPS.map((g) => ({ value: String(g), label: g ? `${g} g` : 'None' })),
+    // CP9d: the Yamashita rule next to the model's pick (both approx.)
+    hint: (s) => {
+      const rec = recommendFor(s);
+      const model = rec?.value != null ? `model ${rec.value ? `${rec.value} g` : 'none needed'}` : 'nothing holds';
+      return `Rule ≈ ${s.conditions.depthM} g · ${model} (approx.)`;
+    },
+  },
   'jig-colour': {
     type: 'select',
     label: 'Jig colour',
@@ -262,6 +291,35 @@ interface Group {
 }
 
 const GROUPS: Record<string, Group> = {
+  // CP9d egi: method, size (号), sink type (casting only); sanitize snaps whatever is not offered
+  'egi-method': {
+    legend: 'Method',
+    options: () => (['cast', 'tiprun'] as const).map((m) => ({ value: m, label: EGI_METHOD_LABELS[m] })),
+    get: (s) => (s.rig.kind === 'egi' ? s.rig.method : undefined),
+    set: (d, v) => {
+      if (d.rig.kind === 'egi') d.rig.method = v === 'tiprun' ? 'tiprun' : 'cast';
+    },
+    structure: true,
+  },
+  'egi-grade': {
+    legend: 'Egi size (号)',
+    options: (s) =>
+      (s.rig.kind === 'egi' && s.rig.method === 'tiprun' ? TIPRUN_GRADES : EGI_GRADES).map((g) => ({ value: String(g), label: gradeText(g) })),
+    get: (s) => (s.rig.kind === 'egi' ? String(s.rig.grade) : undefined),
+    set: (d, v) => {
+      if (d.rig.kind === 'egi') d.rig.grade = Number(v) as typeof d.rig.grade;
+    },
+    structure: true, // the sink types on offer depend on the size
+  },
+  'egi-sink': {
+    legend: 'Sink type',
+    options: (s) => (s.rig.kind === 'egi' ? sinksFor(s.rig.grade) : (['standard'] as const)).map((k) => ({ value: k, label: EGI_SINK_LABELS[k] })),
+    get: (s) => (s.rig.kind === 'egi' && s.rig.method === 'cast' ? s.rig.sink : undefined),
+    set: (d, v) => {
+      if (d.rig.kind === 'egi') d.rig.sink = v === 'shallow' ? 'shallow' : v === 'deep' ? 'deep' : 'standard';
+    },
+    structure: true,
+  },
   'rig-kind': {
     legend: 'Rig type',
     options: () => RIG_KINDS.map((k) => ({ value: k, label: RIG_LABELS[k] })),
@@ -432,6 +490,19 @@ ${f('sinker-oz')}
 <div class="field-grid">${f('wl-on', 'wire-on')}</div>
 <div class="field-grid">${f('wl-cm', 'wl-lb', 'wire-cm')}</div>`;
   }
+  if (k === 'egi' && s.rig.kind === 'egi') {
+    const r = s.rig;
+    const cols = (m: number) => `seg-cols-${Math.min(5, Math.max(2, m))}`;
+    const note =
+      r.method === 'cast'
+        ? `${egiLabel(r)} (approx., Yamashita); ${EGI_SPREAD_NOTE}.`
+        : `${egiLabel(r)} (approx.). ${TIPRUN_RULE}; ask the boat which weight to use.`;
+    return `${groupHtml('egi-method', s, 'seg-cols-2')}
+${groupHtml('egi-grade', s, cols(r.method === 'tiprun' ? TIPRUN_GRADES.length : EGI_GRADES.length))}
+${groupHtml('egi-sink', s, cols(sinksFor(r.grade).length))}
+<div class="field-grid">${f('egi-sinker')}</div>
+<p class="hint egi-note" id="egi-note">${esc(note)}</p>`;
+  }
   if (k === 'float') {
     return `<div class="field-grid">${f('stopper-bait-m', 'hook-size', 'live-bait')}</div>
 ${f('ball-sinker-oz')}
@@ -444,16 +515,17 @@ ${groupHtml('assist', s, 'seg-cols-2')}`;
 }
 
 function shellHtml(s: AppState): string {
-  const presets = PRESETS.map(
+  const presets = SETUP_PRESETS.map(
     (p) =>
-      `<button type="button" class="chip" id="preset-${p.id}" data-action="preset" data-id="${p.id}" aria-pressed="false">${esc(p.label)}</button>`,
+      `<button type="button" class="chip" id="preset-${p.id}" data-action="preset" data-id="${p.id}" aria-pressed="false">${esc(p.label).replace(/-/g, '\u2011')}</button>`, // no break inside "tip-run"
   ).join('');
   const tile = (id: string) => {
     const sp = speciesById(id)!;
-    return `<span class="opt"><input type="checkbox" class="vh" id="sp-${sp.id}" data-species="${sp.id}"${s.conditions.species.includes(sp.id) ? ' checked' : ''}><label class="chip sp-tile" for="sp-${sp.id}">${fishUse(sp.id)}<span class="sp-name">${esc(sp.name)}</span></label></span>`;
+    return `<span class="opt"><input type="checkbox" class="vh" id="sp-${sp.id}" data-species="${sp.id}"${s.conditions.species.includes(sp.id) ? ' checked' : ''}><label class="chip sp-tile" for="sp-${sp.id}">${fishUse(sp.id)}<span class="sp-name">${esc(displayName(sp))}</span></label></span>`;
   };
   // CP7b: one labelled row of tiles per group (Reef & bottom · Small fish · Pelagic & trevally)
-  const species = SPECIES_GROUPS.map(
+  // CP9b: designer targets only (never a know-and-release species)
+  const species = PICKER_GROUPS.map(
     (g) =>
       `<h3 class="sp-group" id="spg-${g.id}">${esc(g.label)}</h3><div class="chip-row sp-tiles" role="group" aria-labelledby="spg-${g.id}">${g.ids.map(tile).join('')}</div>`,
   ).join('');
@@ -516,6 +588,24 @@ This is an estimate — check it against real trips.</p>`;
   if (s.rig.kind === 'float') {
     return `${formulas}<p>Not applicable to the float rig: the bait hangs under a drifting float, so the line doesn't need to hold bottom.</p>${assumptions}`;
   }
+  if (s.rig.kind === 'egi' && s.rig.method === 'cast') {
+    // CP9d: free fall from the manufacturer's sink rate (s/m); no lean while casting
+    const spm = egiSpm(s.rig)!;
+    const D = s.conditions.depthM;
+    const v = CURRENTS[s.conditions.current].ms;
+    return `<ul class="formulas">
+<li>Fall time: t = depth × sink rate</li>
+<li>Drift during the fall (upper bound, if the egi drifts with the water): x = v × depth × sink rate</li>
+</ul>
+<dl class="calc-dl">
+<dt>Depth</dt><dd>${D} m</dd>
+<dt>Sink rate</dt><dd>${spmText(spm)} s/m (${esc(egiLabel(s.rig))})</dd>
+<dt>t</dt><dd>≈ ${fmt(egiFallSeconds(D, spm), 0)} s</dd>
+<dt>Current v</dt><dd>${v} m/s</dd>
+<dt>x</dt><dd>≤ ${fmt(fallDriftM(v, D, spm), 1)} m</dd>
+</dl>
+<p class="muted">Sink rates are the makers' figures for still water (Yamashita Egi-Oh; ${esc(EGI_SPREAD_NOTE)}). A tight line, wind and current change them: every number here is approx.</p>`;
+  }
   const w = rigWeight(s.rig)!;
   const d = mainDiameterMm(s.tackle.main);
   const v = CURRENTS[s.conditions.current].ms;
@@ -524,6 +614,13 @@ This is an estimate — check it against real trips.</p>`;
   const sin = (0.5 * f * s.conditions.depthM) / W;
   const lineName = s.tackle.main.kind === 'pe' ? `PE ${s.tackle.main.rating}` : `mono ${s.tackle.main.rating} lb`;
   let thumb = '';
+  if (s.rig.kind === 'egi') {
+    const rec = recommendFor(s);
+    const D = s.conditions.depthM;
+    thumb = `<p>${esc(TIPRUN_RULE)} → about ${D} g at ${D} m. The model (lead, egi body buoyancy ignored) says ${
+      rec?.value != null ? `${rec.value} g of sinker` : 'nothing up to 60 g holds'
+    }. Approx.: ask the boat which weight to use.</p>`;
+  }
   if (isJigKind(s.rig.kind)) {
     const rec = recommendFor(s);
     const D = s.conditions.depthM;
@@ -628,7 +725,7 @@ function syncControls(s: AppState): void {
     for (const el of lab?.querySelectorAll<HTMLElement>('.fit, .fit-txt') ?? []) if (el.hidden === on) el.hidden = !on;
   }
   const lastPresetId = getLastPresetId(); // a guide-only preset leaves every chip unpressed
-  for (const p of PRESETS) {
+  for (const p of SETUP_PRESETS) {
     const b = document.getElementById(`preset-${p.id}`);
     const v = String(p.id === lastPresetId);
     if (b && b.getAttribute('aria-pressed') !== v) b.setAttribute('aria-pressed', v); // no style invalidation per frame

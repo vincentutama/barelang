@@ -1,10 +1,10 @@
 // Action view (PLAN 4.X): draws one frame on a 2D canvas. No state, no DOM beyond the context it is given.
 // Colours come from COLOURS / JIG_COLOURS only.
-import type { AppState, RigKind } from '../types';
+import type { AppState } from '../types';
 import { COLOURS } from '../diagram/shared';
 import { CURRENTS, JIG_COLOURS } from '../data/rigs';
-import type { ActionCtx, Phase, Pose } from './pose';
-import { jigPose, phaseGroups, snoodAngle } from './pose';
+import type { ActionCtx, ActionKind, Phase, Pose } from './pose';
+import { actionKindOf, isEgiAction, jigPose, phaseGroups, snoodAngle } from './pose';
 import type { Projected, Vec3 } from './project';
 
 export const SCENE_X = 1.2; // half-extent down-current (m)
@@ -21,23 +21,24 @@ export interface SceneCam {
 }
 
 /** Lure size in world metres at 12× life size (inchiku: the head radius); scaled by lureFactor() / 12 when drawn. */
-const LURE_LEN: Record<string, number> = { slowPitch: 0.6, speedJig: 1.2, microJig: 0.72, inchiku: 0.18 };
+const LURE_LEN: Record<string, number> = { slowPitch: 0.6, speedJig: 1.2, microJig: 0.72, inchiku: 0.18, egiCast: 0.9, egiTiprun: 0.9 };
 /** Whole lure length at 12× (inchiku: head + skirt), used to size it to the span. */
-const LURE_TOTAL: Record<string, number> = { slowPitch: 0.6, speedJig: 1.2, microJig: 0.72, inchiku: 0.9 };
+const LURE_TOTAL: Record<string, number> = { slowPitch: 0.6, speedJig: 1.2, microJig: 0.72, inchiku: 0.9, egiCast: 1.0, egiTiprun: 1.0 };
 /** K5: framing margin above and below the span (m). */
 export const SPAN_MARGIN = 0.3;
 
 /** K5: how many times life size the lure is drawn, so its length is ≈ `frac` (16 %) of the framed span height. */
-export function lureFactor(kind: RigKind, span: { fromM: number; toM: number }, frac = 0.16): number {
+export function lureFactor(kind: ActionKind, span: { fromM: number; toM: number }, frac = 0.16): number {
   const total = LURE_TOTAL[kind];
   if (!total) return 12;
   const H = span.toM - span.fromM + 2 * SPAN_MARGIN;
   return Math.max(4, Math.round((12 * frac * H) / total));
 }
 
-export function legendText(kind: RigKind, factor = 12): string {
+export function legendText(kind: ActionKind, factor = 12): string {
   if (kind === 'paternoster') return 'Sinker and baits enlarged, drag to turn';
   if (kind === 'float') return 'Float and bait enlarged, drag to turn';
+  if (isEgiAction(kind)) return `Egi shown ${factor}× size, drag to turn`;
   return `Lure shown ${factor}× size, drag to turn`;
 }
 
@@ -127,7 +128,7 @@ export interface SceneInput {
 }
 
 /** Index of the timeline segment (a run of the same phase, e.g. "Jerk ×11") that holds phase index i. */
-export function timelineGroup(kind: RigKind, ctx: ActionCtx, i: number): number {
+export function timelineGroup(kind: ActionKind, ctx: ActionCtx, i: number): number {
   let n = 0;
   const groups = phaseGroups(kind, ctx);
   for (let gi = 0; gi < groups.length; gi++) {
@@ -182,7 +183,7 @@ export function drawPhaseBand(g: CanvasRenderingContext2D, w: number, h: number,
 /** Water, seabed or surface, ruler, current arrows, legend. */
 export function drawScenery(g: CanvasRenderingContext2D, w: number, h: number, inp: SceneInput, cam: SceneCam): void {
   const { s } = inp;
-  const kind = s.rig.kind;
+  const kind = actionKindOf(s.rig);
   const { P, span } = cam;
   const D = s.conditions.depthM;
   const isFloat = kind === 'float';
@@ -349,7 +350,7 @@ export function drawScenery(g: CanvasRenderingContext2D, w: number, h: number, i
 let timeline: { segs: { x: number; w: number; start: number; dur: number }[]; y: number } | null = null;
 
 function drawTimeline(g: CanvasRenderingContext2D, w: number, h: number, inp: SceneInput, capTop: number): void {
-  const kind = inp.s.rig.kind;
+  const kind = actionKindOf(inp.s.rig);
   const groups = phaseGroups(kind, inp.ctx);
   const T = groups.reduce((a, gr) => a + gr.count * gr.phase.dur, 0) || 1;
   const lit = timelineGroup(kind, inp.ctx, inp.pose.index);
@@ -480,7 +481,7 @@ function drawRod(g: CanvasRenderingContext2D, w: number, h: number, pose: Pose):
 }
 
 /** Where the lure nose sits: the drawn (enlarged) lure is kept above the seabed. */
-function noseOf(kind: RigKind, pose: Pose, m: number): Vec3 {
+function noseOf(kind: ActionKind, pose: Pose, m: number): Vec3 {
   const len = (LURE_LEN[kind] ?? 0.6) * m;
   const tl = pose.tilt * DEG;
   const reach = kind === 'inchiku' ? 0.9 * m : len;
@@ -488,7 +489,7 @@ function noseOf(kind: RigKind, pose: Pose, m: number): Vec3 {
 }
 
 /** The point the ghost trail follows: lure nose, sinker, or the float rig's bait. */
-function anchorOf(kind: RigKind, pose: Pose, m: number, span: { fromM: number; toM: number }): Vec3 {
+function anchorOf(kind: ActionKind, pose: Pose, m: number, span: { fromM: number; toM: number }): Vec3 {
   if (kind === 'paternoster') return [0, pose.h + 0.11, 0];
   if (kind === 'float') return [pose.x - 1.0 + 0.15, span.toM - pose.h, 0];
   return noseOf(kind, pose, m);
@@ -505,7 +506,7 @@ const trailCache = { key: '', at: new Map<number, Vec3>() };
 
 /** K3: the last 1.5 s of the anchor's path, fading out (pure: re-sampled from the pose, no stored history). */
 function drawTrail(g: CanvasRenderingContext2D, P: Proj, inp: SceneInput, m: number, span: { fromM: number; toM: number }, col: string): void {
-  const kind = inp.s.rig.kind;
+  const kind = actionKindOf(inp.s.rig);
   const c = inp.ctx;
   const key = `${kind}|${c.depthM}|${c.currentMs}|${c.stopperToBaitM}|${c.hooks}|${m}|${span.toM}`;
   if (key !== trailCache.key) {
@@ -542,7 +543,7 @@ function drawTrail(g: CanvasRenderingContext2D, P: Proj, inp: SceneInput, m: num
  *  the bait rigs), which view.ts exposes as data-lure-px for the K5 acceptance check. */
 export function drawRig(g: CanvasRenderingContext2D, w: number, h: number, inp: SceneInput, cam: SceneCam): number {
   const { s, pose } = inp;
-  const kind = s.rig.kind;
+  const kind = actionKindOf(s.rig);
   const { P, span } = cam;
   const { stroke } = helpers(g, P);
   g.lineCap = 'round';
@@ -550,7 +551,7 @@ export function drawRig(g: CanvasRenderingContext2D, w: number, h: number, inp: 
   const m = lureFactor(kind, span, cam.lureFrac) / 12;
   let lurePx = 0;
 
-  const colour = s.rig.kind !== 'paternoster' && s.rig.kind !== 'float' ? s.rig.colour : 'silver';
+  const colour = 'colour' in s.rig ? s.rig.colour : s.rig.kind === 'egi' ? 'orange-gold' : 'silver';
   const jc = JIG_COLOURS[colour] ?? JIG_COLOURS.silver!;
   drawTrail(g, P, inp, m, span, contrast(jc.hex, COLOURS.water) >= 3 ? jc.hex : COLOURS.leader);
 
@@ -602,7 +603,10 @@ export function drawRig(g: CanvasRenderingContext2D, w: number, h: number, inp: 
       g.drawImage(glowSprite(r), q[0] - r, cy - r, 2 * r, 2 * r);
     }
     if (kind === 'inchiku') drawInchiku(g, P, nose, pose, jc.hex, cam.yaw, m);
-    else drawJig(g, P, nose, pose, kind, len, jc.hex, cam.yaw, s);
+    else if (isEgiAction(kind)) {
+      drawSquid(g, P, nose, pose, inp.phase, len, kind);
+      drawEgi(g, P, nose, pose, len, cam.yaw, s.rig.kind === 'egi' && s.rig.method === 'tiprun' && s.rig.sinkerG > 0);
+    } else drawJig(g, P, nose, pose, kind, len, jc.hex, cam.yaw, s);
     lurePx = (LURE_TOTAL[kind] ?? 0.6) * m * P(nose)[2];
   }
   drawPlayhead(g, pose.tc);
@@ -659,7 +663,7 @@ function drawJig(
   P: Proj,
   nose: Vec3,
   pose: Pose,
-  kind: RigKind,
+  kind: ActionKind,
   len: number,
   hex: string,
   yaw: number,
@@ -703,8 +707,153 @@ function drawJig(
     g.globalAlpha = 1;
   }
   assist(g, q0);
-  if (s.rig.kind !== 'paternoster' && s.rig.kind !== 'float' && s.rig.assist === 'front+tail') treble(g, q1);
+  if ('assist' in s.rig && s.rig.assist === 'front+tail') treble(g, q1);
 }
+
+const EGI_HI = '#F2A36B';
+const EGI_LO = '#B5582E';
+
+/** CP9d: the egi (side view in the lure plane): shrimp body, eye, swept feathers, the kanna crown at the tail and, for
+ *  tip-run with a sinker, the clip-on sinker under the head. */
+function drawEgi(g: CanvasRenderingContext2D, P: Proj, nose: Vec3, pose: Pose, len: number, yaw: number, sinker: boolean): void {
+  const xf = lureXf(nose, pose.tilt * DEG, 0);
+  const N = 12;
+  const up: Vec3[] = [];
+  const dn: Vec3[] = [];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N;
+    const hu = 0.15 * (u < 0.3 ? Math.sin(((u / 0.3) * Math.PI) / 2) : 1 - (0.85 * (u - 0.3)) / 0.7);
+    const hd = 0.08 * (u < 0.25 ? Math.sin(((u / 0.25) * Math.PI) / 2) : 1 - (0.7 * (u - 0.25)) / 0.75);
+    up.push(xf(-hu * len, u * len, 0));
+    dn.push(xf(hd * len, u * len, 0));
+  }
+  const pts = [...up, ...dn.reverse()];
+  const q0 = P(xf(0, 0, 0));
+  const q1 = P(xf(0, len, 0));
+  const lit = 0.6 + 0.4 * Math.abs(Math.cos(yaw));
+  const gr = g.createLinearGradient(q0[0], q0[1], q1[0], q1[1]);
+  gr.addColorStop(0, shade(EGI_HI, lit));
+  gr.addColorStop(1, shade(EGI_LO, lit));
+  g.beginPath();
+  pts.forEach((p, i) => {
+    const q = P(p);
+    if (i) g.lineTo(q[0], q[1]);
+    else g.moveTo(q[0], q[1]);
+  });
+  g.closePath();
+  g.fillStyle = gr;
+  g.fill();
+  g.globalAlpha = 0.6;
+  g.strokeStyle = COLOURS.white;
+  g.lineWidth = 1;
+  g.stroke();
+  g.globalAlpha = 1;
+  // feathers
+  g.strokeStyle = '#F3E9DE';
+  g.lineWidth = 2;
+  g.beginPath();
+  for (const u of [0.38, 0.5]) {
+    const a = P(xf(-0.06 * len, u * len, 0));
+    const b = P(xf(-0.12 * len, (u + 0.18) * len, 0));
+    g.moveTo(a[0], a[1]);
+    g.lineTo(b[0], b[1]);
+  }
+  g.stroke();
+  // eye
+  const e = P(xf(-0.02 * len, 0.13 * len, 0));
+  g.beginPath();
+  g.arc(e[0], e[1], Math.max(2, 0.035 * len * e[2]), 0, Math.PI * 2);
+  g.fillStyle = COLOURS.ground;
+  g.fill();
+  // kanna: two crowns of spikes behind the tail
+  g.strokeStyle = COLOURS.metal;
+  g.lineWidth = 1.2;
+  g.beginPath();
+  for (const du of [0.06, 0.14]) {
+    const c = P(xf(0, len * (1 + du), 0));
+    const r = Math.max(3, 0.05 * len * c[2]);
+    for (const a of [-1, -0.4, 0.4, 1]) {
+      g.moveTo(c[0], c[1]);
+      g.lineTo(c[0] + r * Math.sin(a) - r * 0.3, c[1] - r * Math.cos(a) * 0.9);
+    }
+  }
+  g.stroke();
+  if (sinker) {
+    const k = P(xf(0.12 * len, 0.12 * len, 0));
+    const r = Math.max(4, 0.06 * len * k[2]);
+    g.beginPath();
+    g.ellipse(k[0], k[1] + r, r * 0.7, r, 0, 0, Math.PI * 2);
+    g.fillStyle = COLOURS.lead;
+    g.fill();
+  }
+}
+
+/** CP9d: a squid comes in on the fall (casting) or the stay (tip-run) and touches the egi at the end of it; it stays on
+ *  during the wind / take. Screen-space drawing next to the egi (visual only). */
+function drawSquid(g: CanvasRenderingContext2D, P: Proj, nose: Vec3, pose: Pose, phase: Phase, len: number, kind: ActionKind): void {
+  const approach = kind === 'egiCast' ? phase.id === 'fall' : phase.id === 'stay';
+  const on = kind === 'egiCast' ? phase.id === 'wind' : phase.id === 'take';
+  if (!approach && !on) return;
+  // approach starts in the second half of the stay (tip-run) and over the whole fall (casting)
+  const k = on ? 1 : kind === 'egiCast' ? pose.k : Math.max(0, (pose.k - 0.4) / 0.6);
+  if (!on && k <= 0) return;
+  const xf = lureXf(nose, pose.tilt * DEG, 0);
+  const touch = xf(0.05 * len, 0.75 * len, 0);
+  const far: Vec3 = [touch[0] + 1.1 * len, touch[1] - 0.5 * len, 0.4 * len];
+  const e = smoothStep(k);
+  const head = P([far[0] + (touch[0] - far[0]) * e, far[1] + (touch[1] - far[1]) * e, far[2] + (touch[2] - far[2]) * e]);
+  // mantle points away from the egi (down-current and up), arms reach toward it
+  const tail = P([far[0] + 0.9 * len, far[1] + 0.25 * len, far[2]]);
+  const dx = tail[0] - head[0];
+  const dy = tail[1] - head[1];
+  const d = Math.hypot(dx, dy) || 1;
+  const ml = Math.max(22, 0.75 * len * head[2]);
+  const ux = dx / d;
+  const uy = dy / d;
+  const cx = head[0] + ux * ml * 0.55;
+  const cy = head[1] + uy * ml * 0.55;
+  g.globalAlpha = on ? 1 : 0.45 + 0.55 * e;
+  // arms + two longer tentacles toward the egi
+  g.strokeStyle = '#C4AEA6';
+  g.lineWidth = 1.6;
+  g.beginPath();
+  for (const [a, L] of [
+    [-0.35, 0.35],
+    [-0.15, 0.4],
+    [0.15, 0.4],
+    [0.35, 0.35],
+    [-0.05, 0.6 + 0.2 * e],
+    [0.05, 0.6 + 0.2 * e],
+  ] as const) {
+    g.moveTo(head[0], head[1]);
+    g.lineTo(head[0] - (ux * Math.cos(a) - uy * Math.sin(a)) * ml * L, head[1] - (uy * Math.cos(a) + ux * Math.sin(a)) * ml * L);
+  }
+  g.stroke();
+  // mantle + rear fins
+  g.beginPath();
+  g.ellipse(cx, cy, ml * 0.55, ml * 0.16, Math.atan2(uy, ux), 0, Math.PI * 2);
+  g.fillStyle = '#C4AEA6';
+  g.fill();
+  g.beginPath();
+  const fx = head[0] + ux * ml * 0.95;
+  const fy = head[1] + uy * ml * 0.95;
+  g.moveTo(fx - uy * ml * 0.22, fy + ux * ml * 0.22);
+  g.lineTo(fx + ux * ml * 0.15, fy + uy * ml * 0.15);
+  g.lineTo(fx + uy * ml * 0.22, fy - ux * ml * 0.22);
+  g.closePath();
+  g.fillStyle = '#A89088';
+  g.fill();
+  g.beginPath();
+  g.arc(head[0] + ux * ml * 0.08, head[1] + uy * ml * 0.08, Math.max(1.5, ml * 0.05), 0, Math.PI * 2);
+  g.fillStyle = COLOURS.ground;
+  g.fill();
+  g.globalAlpha = 1;
+}
+
+const smoothStep = (u: number): number => {
+  const v = Math.min(1, Math.max(0, u));
+  return v * v * (3 - 2 * v);
+};
 
 function assist(g: CanvasRenderingContext2D, q: Projected): void {
   g.strokeStyle = COLOURS.metal;

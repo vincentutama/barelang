@@ -1,9 +1,11 @@
 // Action view (PLAN 4.X): canvas + controls + the gated rAF loop. Lazy-loaded by viewer.ts the first time the pane shows.
-import type { AppState, RigKind } from '../types';
+import type { AppState } from '../types';
 import { CURRENTS, RIG_LABELS } from '../data/rigs';
 import { esc } from '../views/html';
-import type { ActionCtx } from './pose';
-import { actionPhases, actionSteps, actionSummary, jigPose, phaseMiddle, viewSpan } from './pose';
+import type { ActionCtx, ActionKind } from './pose';
+import { actionKindOf, actionPhases, actionSteps, actionSummary, jigPose, phaseMiddle, viewSpan } from './pose';
+import { egiSpm } from '../data/egi';
+import { egiFallSeconds } from '../physics';
 import type { Vec3 } from './project';
 import { fitDistance, makeCamera } from './project';
 import { SCENE_X, SCENE_Z, SPAN_MARGIN, bandHeight, drawPhaseBand, drawRig, drawScenery, timelineGroup } from './scene';
@@ -44,11 +46,18 @@ export function ctxFor(s: AppState): ActionCtx {
     currentMs: CURRENTS[s.conditions.current]?.ms ?? 0.6,
     stopperToBaitM: r.kind === 'float' ? r.stopperToBaitM : 3,
     hooks: r.kind === 'paternoster' ? r.hooks : 2,
+    ...(r.kind === 'egi' && r.method === 'cast' ? { fallS: egiFallSeconds(s.conditions.depthM, egiSpm(r)!) } : {}),
   };
 }
 
-export function actionLabel(kind: RigKind, ctx: ActionCtx): string {
-  return `${RIG_LABELS[kind]} action: ${actionSummary(kind, ctx)}`;
+const ACTION_LABELS: Record<ActionKind, string> = {
+  ...(RIG_LABELS as Record<Exclude<ActionKind, 'egiCast' | 'egiTiprun'>, string>),
+  egiCast: 'Egi casting (eging)',
+  egiTiprun: 'Egi boat tip-run',
+};
+
+export function actionLabel(kind: ActionKind, ctx: ActionCtx): string {
+  return `${ACTION_LABELS[kind]} action: ${actionSummary(kind, ctx)}`;
 }
 
 function boxHtml(playing: boolean): string {
@@ -77,7 +86,7 @@ export function mountAction(box: HTMLElement): ActionView {
   const g = canvas.getContext('2d');
 
   let state: AppState | null = null;
-  let kind: RigKind | null = null;
+  let kind: ActionKind | null = null;
   let ctx: ActionCtx = { depthM: 18, currentMs: 0.6, stopperToBaitM: 3, hooks: 2 };
   let ctxKey = '';
   let t = 0;
@@ -316,9 +325,9 @@ export function mountAction(box: HTMLElement): ActionView {
   return {
     update(s: AppState): void {
       state = s;
-      const k = s.rig.kind;
+      const k = actionKindOf(s.rig);
       const c = ctxFor(s);
-      const key = `${c.depthM}|${c.currentMs}|${c.stopperToBaitM}|${c.hooks}`;
+      const key = `${c.depthM}|${c.currentMs}|${c.stopperToBaitM}|${c.hooks}|${c.fallS ?? ''}`;
       const kindChanged = k !== kind;
       ctx = c;
       if (kindChanged || key !== ctxKey) {

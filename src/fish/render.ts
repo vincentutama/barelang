@@ -2,55 +2,13 @@
 // Pure strings, deterministic (seeded LCG from the species id; no Math.random), 1-decimal numbers.
 // Fish SVGs are UI art, NOT diagram/export SVGs: CSS vars and classes are allowed here and they never enter the PNG.
 import type { Species } from '../types';
-import type { FishParams, TailKind } from './params';
+import type { CephParams, FishParams, TailKind } from './params';
+import { cubic, dedupe, EDGE, f1, INK, interp, isThumbQ, op, P, type PartIds, type Parts, type Pt, rng, spriteOf, svgOf } from './geom';
+import { cephParts } from './render-ceph';
 
 export { fishUse } from './use';
 
 export const FISH_VB = { w: 120, h: 60 } as const;
-
-type Pt = [number, number];
-
-/** Coordinate quantum: 10 = 1 decimal (default); the thumbnail sprite draws on whole units (≤ 0.35 px error at
- *  76 px wide) to stay under its size budget. */
-let Q = 10;
-const f1 = (x: number): number => Math.round(x * Q) / Q;
-const P = (a: Pt): string => `${f1(a[0])} ${f1(a[1])}`;
-const EDGE = 'stroke="var(--fish-edge, #EAF2F4)" stroke-opacity=".5" stroke-width=".7"';
-const INK = '#0B1F2A';
-
-function cubic(p0: Pt, p1: Pt, p2: Pt, p3: Pt, n = 16): Pt[] {
-  const out: Pt[] = [];
-  for (let i = 0; i <= n; i++) {
-    const t = i / n;
-    const u = 1 - t;
-    out.push([
-      u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
-      u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1],
-    ]);
-  }
-  return out;
-}
-
-function interp(pts: Pt[], x: number): number {
-  for (let i = 1; i < pts.length; i++) {
-    const [x0, y0] = pts[i - 1]!;
-    const [x1, y1] = pts[i]!;
-    if ((x >= x0 && x <= x1) || (x <= x0 && x >= x1)) return x1 === x0 ? y0 : y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
-  }
-  return pts[pts.length - 1]![1];
-}
-
-const dedupe = (pts: string[]): string[] => pts.filter((q, i) => q !== pts[i - 1]);
-/** opacity without the leading zero */
-const op = (a: number): string => String(a).replace(/^0\./, '.');
-
-/** Park–Miller LCG seeded from a string (FNV-1a). */
-function rng(key: string): () => number {
-  let h = 2166136261;
-  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
-  let seed = (h >>> 0) % 2147483646 || 1;
-  return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-}
 
 /** Caudal fin outline from the peduncle (xp, depth pd) to x = 100; th = half height of the fin. */
 export function tailPath(kind: TailKind, xp: number, pd: number, th: number): string {
@@ -73,13 +31,27 @@ export function tailPath(kind: TailKind, xp: number, pd: number, th: number): st
   }
 }
 
-interface Parts {
-  defs: string;
-  body: string;
+const pelLen = (D: number, pecL: number): number => Math.min(pecL, D * 0.45);
+
+/** CP9c heterocercal shark tail: a long upper lobe swept back, a short lower lobe, a notch near the upper tip. */
+function sharkTail(xp: number, pd: number, th: number): string {
+  const h = pd / 2;
+  return `M${P([xp, -h])}Q${P([xp + 10, -th * 0.6])} ${P([100, -th * 1.25])}L${P([97, -th * 1.02])}L${P([xp + 6, 0])}L${P([xp + 12, th * 0.75])}Q${P([xp + 6, th * 0.3])} ${P([xp, h])}Z`;
+}
+/** D1: the upper-lobe cap is cut across the whole lobe (a point on the leading edge's curve, the tip, the notch, a point
+ *  on the trailing edge), so it reads as clearly as the lower-lobe tip at tank and thumbnail size. */
+function sharkTailTips(xp: number, pd: number, th: number): string {
+  const h = pd / 2;
+  const t = 0.78;
+  const q = (a: number, b: number, c: number): number => (1 - t) * (1 - t) * a + 2 * t * (1 - t) * b + t * t * c;
+  const lead: Pt = [q(xp, xp + 10, 100), q(-h, -th * 0.6, -th * 1.25)];
+  const f = 0.26;
+  const trail: Pt = [97 + (xp + 6 - 97) * f, -th * 1.02 * (1 - f)];
+  return `M${P(lead)}L${P([100, -th * 1.25])}L${P([97, -th * 1.02])}L${P(trail)}ZM${P([xp + 12, th * 0.75])}L${P([xp + 9.5, th * 0.48])}L${P([xp + 8.2, th * 0.52])}Z`;
 }
 
 /** `thumb`: sprite mode — whole-unit coordinates and no animation classes (only the standalone drawing animates). */
-function parts(p: FishParams, ids: { g: string; c: string; b: string }, seedKey: string, thumb = false): Parts {
+export function fishParts(p: FishParams, ids: PartIds, seedKey: string, thumb = false): Parts {
   const cls = (c: string): string => (thumb ? '' : ` class="${c}"`);
   const rnd = rng(seedKey);
   const D = p.depth * 100;
@@ -116,26 +88,41 @@ function parts(p: FishParams, ids: { g: string; c: string; b: string }, seedKey:
 
   // tail (+ whip filament on the upper lobe)
   const th = D * 0.5 * (p.tailSize ?? 1);
-  const thMax = p.tail === 'lunate' ? th * 1.1 : th;
-  const tail = tailPath(p.tail, xp, pd, th);
+  const thMax = p.heterocercal ? th * 1.25 : p.tail === 'lunate' ? th * 1.1 : th;
+  const tail = p.heterocercal ? sharkTail(xp, pd, th) : tailPath(p.tail, xp, pd, th);
   const fil = p.filament
     ? `<path d="M${P([100, -th])}q8 -3 ${f1(p.filament)} -2" fill="none" stroke="${p.c.tail ?? p.c.fin}" stroke-width="1.1" stroke-opacity="1" stroke-linecap="round"/>`
     : '';
 
   // fins
   const fins: string[] = [];
+  const tipD: string[] = []; // CP9c shark: fin tips (k ≥ .62) and the pale band under the 1st-dorsal tip (.42 ≤ k < .62)
+  let bandD = '';
   for (const [a, b, hgt, notch] of p.dorsal) {
     const xa = a * Lb;
     const xb = b * Lb;
     const H = hgt * 100;
     const pts: string[] = [];
-    const nd = Q === 1 ? 6 : 9;
+    const nd = isThumbQ() ? 6 : 9;
     for (let i = 0; i <= nd; i++) {
       const t = i / nd;
       const x = xa + (xb - xa) * t;
       let k = Math.sin(Math.PI * Math.min(1, t * 1.15)) ** 0.6;
       if (notch && t > notch - 0.07 && t < notch + 0.07) k *= 0.45;
       pts.push(P([x, topY(x) - H * k]));
+    }
+    if (p.tips) {
+      const cap = (lo: number, hi: number): string => {
+        const q: string[] = [];
+        for (let i = 0; i <= nd; i++) {
+          const t = i / nd;
+          const k = Math.sin(Math.PI * Math.min(1, t * 1.15)) ** 0.6;
+          if (k >= lo) q.push(P([xa + (xb - xa) * t, topY(xa + (xb - xa) * t) - H * Math.min(k, hi)]));
+        }
+        return q.length > 1 ? `M${dedupe(q).join('L')}Z` : '';
+      };
+      tipD.push(cap(0.62, 1));
+      if (p.tips.band && !bandD) bandD = cap(0.42, 0.62);
     }
     fins.push(`M${P([xa, topY(xa) + 1])}L${dedupe([...pts, P([xb, topY(xb) + 1])]).join(' ')}Z`);
   }
@@ -145,12 +132,13 @@ function parts(p: FishParams, ids: { g: string; c: string; b: string }, seedKey:
     const xb = b * Lb;
     const H = hgt * 100;
     const pts: string[] = [];
-    const na = Q === 1 ? 5 : 7;
+    const na = isThumbQ() ? 5 : 7;
     for (let i = 0; i <= na; i++) {
       const t = i / na;
       const x = xa + (xb - xa) * t;
       pts.push(P([x, botY(x) + H * Math.sin(Math.PI * Math.min(1, t * 1.2)) ** 0.6]));
     }
+    if (p.tips) tipD.push(`M${P([xa + (xb - xa) * 0.3, botY(xa + (xb - xa) * 0.3) + H * 0.75])}L${P([xa + (xb - xa) * 0.45, botY(xa + (xb - xa) * 0.45) + H * 1.02])}L${P([xa + (xb - xa) * 0.62, botY(xa + (xb - xa) * 0.62) + H * 0.8])}Z`);
     fins.push(`M${P([xa, botY(xa) - 1])}L${dedupe([...pts, P([xb, botY(xb) - 1])]).join(' ')}Z`);
   }
   if (p.finlets) {
@@ -162,9 +150,16 @@ function parts(p: FishParams, ids: { g: string; c: string; b: string }, seedKey:
   const pecL = (p.pec ?? 0.13) * 100;
   const pecX = Lb * (p.pecAt ?? 0.27);
   const pecY = Db * 0.15;
-  const pec = `<path d="M${P([pecX, pecY])}q${f1(pecL * 0.5)} ${f1(-pecL * 0.32)} ${f1(pecL)} ${f1(pecL * 0.05)}q${f1(-pecL * 0.5)} ${f1(pecL * 0.22)} ${f1(-pecL)} ${f1(-pecL * 0.05)}Z" fill="${p.c.fin}"/>`;
+  const pecTip = p.tips
+    ? `<path d="M${P([pecX + pecL * 0.72, pecY - pecL * 0.1])}l${f1(pecL * 0.28)} ${f1(pecL * 0.15)}l${f1(-pecL * 0.2)} ${f1(pecL * 0.02)}Z" fill="${p.tips.c}"/>`
+    : '';
+  if (p.tips) {
+    // pelvic tip (the pectoral tip sits in the pectoral group, above the body)
+    tipD.push(`M${P([Lb * 0.3 + pelLen(D, pecL) * 0.4, botY(Lb * 0.3) - 1 + pelLen(D, pecL) * 0.2])}l${f1(pelLen(D, pecL) * 0.2)} ${f1(pelLen(D, pecL) * 0.1)}l${f1(-pelLen(D, pecL) * 0.05)} ${f1(-pelLen(D, pecL) * 0.12)}Z`);
+  }
+  const pec = `<path d="M${P([pecX, pecY])}q${f1(pecL * 0.5)} ${f1(-pecL * 0.32)} ${f1(pecL)} ${f1(pecL * 0.05)}q${f1(-pecL * 0.5)} ${f1(pecL * 0.22)} ${f1(-pecL)} ${f1(-pecL * 0.05)}Z" fill="${p.c.fin}"/>${pecTip}`;
   const pelX = Lb * 0.3;
-  const pelL = Math.min(pecL, D * 0.45);
+  const pelL = pelLen(D, pecL);
   fins.push(`M${P([pelX, botY(pelX) - 1])}l${f1(pelL * 0.6)} ${f1(pelL * 0.3)}l${f1(-pelL * 0.12)} ${f1(-pelL * 0.3)}Z`);
 
   // markings (clipped to the body)
@@ -238,7 +233,9 @@ function parts(p: FishParams, ids: { g: string; c: string; b: string }, seedKey:
   const lips = p.lips ? `<ellipse cx="1.4" cy="${f1(ny + 0.8)}" rx="2.4" ry="1.8" fill="${p.c.lip ?? p.c.back}"/>` : '';
   const jaw = p.underbite ? `<path d="M${P([0, ny + 1])}L${P([-3, ny + 1.8])}L${P([mouthL * 0.8, ny + 3.4])}Z" fill="${p.c.belly}"/>` : '';
   const gx = Lb * (p.gillAt ?? 0.24);
-  const gill = `<path d="M${P([gx, topY(gx) + 2])}Q${P([gx + D * 0.12, Db * 0.1])} ${P([gx - 1, botY(gx) - 2])}" stroke="${INK}" stroke-width=".8" stroke-opacity=".45"/>`;
+  const gill = p.gills
+    ? `<path d="${[0, 1, 2, 3, 4].map((i) => `M${P([gx - 4 + i * 2.2, -Dt * 0.3])}l-.6 ${f1(D * 0.3)}`).join('')}" stroke="${INK}" stroke-width=".7" stroke-opacity=".5"/>`
+    : `<path d="M${P([gx, topY(gx) + 2])}Q${P([gx + D * 0.12, Db * 0.1])} ${P([gx - 1, botY(gx) - 2])}" stroke="${INK}" stroke-width=".8" stroke-opacity=".45"/>`;
   const opSpot = p.opSpot ? `<circle cx="${f1(gx - 1)}" cy="${f1(-Dt * 0.45)}" r="1.8" fill="#111111"/>` : '';
   const ring = p.eyeRing ? `<circle cx="${f1(ex)}" cy="${f1(ey)}" r="${f1(eyeR + 1)}" fill="none" stroke="${p.eyeRing}" stroke-width=".9" stroke-opacity="1"/>` : '';
   // one circle: dark pupil + a thick iris stroke (outer edge = eyeR)
@@ -260,8 +257,8 @@ function parts(p: FishParams, ids: { g: string; c: string; b: string }, seedKey:
     `<path id="${ids.b}" d="${bodyD}"/><clipPath id="${ids.c}"><use href="#${ids.b}"/></clipPath>`;
   const body =
     `<g transform="translate(${f1(tx)} ${f1(ty)}) scale(${op(Math.round(s * 1000) / 1000)})" ${EDGE}>` +
-    `<g${cls('f-tail')}><path d="${tail}" fill="${p.c.tail ?? p.c.fin}"/>${fil}</g>` +
-    `<g${cls('f-body')}><path d="${fins.join('')}" fill="${p.c.fin}"/><use href="#${ids.b}" fill="url(#${ids.g})"/>` +
+    `<g${cls('f-tail')}><path d="${tail}" fill="${p.c.tail ?? p.c.fin}"/>${fil}${p.tips && p.heterocercal ? `<path d="${sharkTailTips(xp, pd, th)}" fill="${p.tips.c}"/>` : ''}</g>` +
+    `<g${cls('f-body')}><path d="${fins.join('')}" fill="${p.c.fin}"/>${p.tips ? `<path d="${tipD.join('')}" fill="${p.tips.c}"/>` : ''}${bandD ? `<path d="${bandD}" fill="${p.tips!.band}"/>` : ''}<use href="#${ids.b}" fill="url(#${ids.g})"/>` +
     `<g clip-path="url(#${ids.c})" fill="none" stroke="none">${m.join('')}${gill}${opSpot}</g>${jaw}${lips}${mouth}${eye}</g>` +
     (thumb ? pec : `<g class="f-pec">${pec}</g>`) + '</g>';
   return { defs, body };
@@ -269,28 +266,23 @@ function parts(p: FishParams, ids: { g: string; c: string; b: string }, seedKey:
 
 /** A standalone fish drawing (glossary detail, swim tank). `seed` defaults to idPrefix (spot jitter). */
 export function fishSvg(p: FishParams, o: { idPrefix: string; label: string; seed?: string }): string {
-  const { defs, body } = parts(p, { g: `${o.idPrefix}-g`, c: `${o.idPrefix}-c`, b: `${o.idPrefix}-b` }, o.seed ?? o.idPrefix);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FISH_VB.w} ${FISH_VB.h}" role="img" aria-label="${escAttr(o.label)}"><defs>${defs}</defs>${body}</svg>`;
+  return svgOf(fishParts(p, { g: `${o.idPrefix}-g`, c: `${o.idPrefix}-c`, b: `${o.idPrefix}-b` }, o.seed ?? o.idPrefix), o.label);
 }
 
-/** One hidden sprite for every species: gradients + clipPaths at the ROOT (a <use> clone resolves them there), one
- *  <symbol id="fish-{id}"> each. Never display:none (gradients would vanish), so it is 0×0 and absolutely placed. */
-export function fishSprite(list: readonly Species[]): string {
-  let defs = '';
-  let symbols = '';
-  Q = 1;
-  try {
-    for (const sp of list) {
-      const r = parts(sp.fish, { g: `fish-${sp.id}-g`, c: `fish-${sp.id}-c`, b: `fish-${sp.id}-b` }, sp.id, true);
-      defs += r.defs;
-      symbols += `<symbol id="fish-${sp.id}" viewBox="0 0 ${FISH_VB.w} ${FISH_VB.h}">${r.body}</symbol>`;
-    }
-  } finally {
-    Q = 10;
+/** A standalone squid / cuttlefish drawing (CP9c; the renderer is in this chunk because they become targets in CP9d). */
+export function cephSvg(p: CephParams, o: { idPrefix: string; label: string; seed?: string }): string {
+  return svgOf(cephParts(p, { g: `${o.idPrefix}-g`, c: `${o.idPrefix}-c`, b: `${o.idPrefix}-b` }, o.seed ?? o.idPrefix), o.label);
+}
+
+/** One hidden sprite for every entry of `list` with a side-view drawing (fish, shark) or a cephalopod drawing: gradients +
+ *  clipPaths at the ROOT, one <symbol id="fish-{id}"> each. Rays are added by the Fish view (render-ray.ts, fish chunk). */
+export function fishSprite(list: readonly Species[], spriteId = 'fish-sprite'): string {
+  const entries: { id: string; parts: (ids: PartIds) => Parts }[] = [];
+  for (const sp of list) {
+    const fp = sp.fish;
+    const art = sp.art;
+    if (fp) entries.push({ id: sp.id, parts: (ids) => fishParts(fp, ids, sp.id, true) });
+    else if (art && art.k !== 'ray') entries.push({ id: sp.id, parts: (ids) => cephParts(art, ids, sp.id, true) });
   }
-  return `<svg id="fish-sprite" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>${defs}</defs>${symbols}</svg>`;
-}
-
-function escAttr(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return spriteOf(spriteId, entries);
 }

@@ -4,6 +4,7 @@ import type {
   Clarity,
   Conditions,
   CurrentKey,
+  EgiRig,
   FloatRig,
   JigKind,
   JigRig,
@@ -17,7 +18,7 @@ import type {
   Tackle,
 } from './types';
 import { DEFAULT_PRESET_ID, loadPreset } from './data/presets';
-import { CHECKLIST } from './data/guide';
+import { CHECKLIST } from './data/checklist';
 import {
   CLARITY_KEYS,
   CURRENT_KEYS,
@@ -39,14 +40,16 @@ import type { NumRange } from './data/rigs';
 import { LEADER_LB, MONO_TABLE, PE_TABLE, mainBreakLb, mainDiameterMm, peEquivalent } from './data/lines';
 import { ROD_IDS } from './data/rods';
 import { REEL_IDS, capacityM, reelById } from './data/reels';
-import { SPECIES_IDS } from './data/species';
+import { TARGET_IDS } from './data/species';
+import { resolveSpeciesId } from './data/species-aliases';
+import { EGI_GRADES, EGI_SINKS, TIPRUN_GRADES, TIPRUN_SINKER_STEPS, defaultEgi, sinksFor } from './data/egi';
 
 export const STORAGE_LAST = 'brd:last:v1';
 export const STORAGE_GEAR = 'brd:gear:v1';
 const ROUTES: readonly Route[] = ['designer', 'tackle', 'fish', 'guide'];
 const HISTORY_MAX = 50;
 
-/** `#tackle` → tackle; `#designer?s=xyz` → designer + share 'xyz'; `#fish?id=kerapu` → fish + id 'kerapu' (id only for
+/** `#tackle` → tackle; `#designer?s=xyz` → designer + share 'xyz'; `#fish?id=gt` → fish + id 'gt' (id only for
  *  #fish); unknown/empty → designer. */
 export function parseHash(hash: string): { route: Route; share: string | null; id: string | null } {
   const h = hash.startsWith('#') ? hash.slice(1) : hash;
@@ -114,8 +117,16 @@ function nearest(v: unknown, list: readonly number[], def: number): number {
 
 function sanitizeConditions(raw: unknown, def: Conditions): Conditions {
   const o = obj(raw);
+  // CP9b: old ids → new ids, then designer targets only (release species never get in), then dedupe (first wins)
   const species = Array.isArray(o.species)
-    ? [...new Set(o.species.filter((s): s is string => typeof s === 'string' && SPECIES_IDS.includes(s)))]
+    ? [
+        ...new Set(
+          o.species
+            .filter((s): s is string => typeof s === 'string')
+            .map(resolveSpeciesId)
+            .filter((s) => TARGET_IDS.includes(s)),
+        ),
+      ]
     : def.species;
   return {
     depthM: num(o.depthM, DEPTH_RANGE, def.depthM),
@@ -181,12 +192,26 @@ function sanitizeJig(kind: JigKind, o: Obj): JigRig {
   };
 }
 
+/** CP9d step 14: grade from the list; tip-run grade 3 or 3.5 (else 3.5) and no sink type; shallow needs grade ≥ 3, deep
+ *  only 3.5 (else standard); sinker = nearest Yamashita TR size, 0 when casting. */
+function sanitizeEgi(o: Obj): EgiRig {
+  const method = oneOf(o.method, ['cast', 'tiprun'] as const, 'cast');
+  const d = defaultEgi(method);
+  let grade = nearest(o.grade, EGI_GRADES, d.grade) as EgiRig['grade'];
+  if (method === 'tiprun' && !TIPRUN_GRADES.includes(grade)) grade = 3.5;
+  let sink = oneOf(o.sink, EGI_SINKS, d.sink);
+  if (method === 'tiprun' || !sinksFor(grade).includes(sink)) sink = 'standard';
+  const sinkerG = method === 'cast' ? 0 : nearest(o.sinkerG, TIPRUN_SINKER_STEPS, d.sinkerG);
+  return { kind: 'egi', method, grade, sink, sinkerG };
+}
+
 function sanitizeRig(raw: unknown): Rig {
   const o = obj(raw);
   const kind = oneOf<RigKind | ''>(o.kind, RIG_KINDS, '');
   if (kind === '') return defaultRig('paternoster');
   if (kind === 'paternoster') return sanitizePaternoster(o);
   if (kind === 'float') return sanitizeFloat(o);
+  if (kind === 'egi') return sanitizeEgi(o);
   return sanitizeJig(kind, o);
 }
 

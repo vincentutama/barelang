@@ -1,5 +1,8 @@
-// Spec §7.4 + §9 content.
+// Spec §7.4 + §9 content. Guide tab only (lazy chunk); the gear checklist lives in checklist.ts (the store needs it).
 import type { RigKind } from '../types';
+
+export { CHECKLIST } from './checklist';
+export type { ChecklistCategory } from './checklist';
 
 export interface GuideSetup {
   id: string;
@@ -76,6 +79,45 @@ export const SETUPS: readonly GuideSetup[] = [
   },
 ];
 
+/** CP9d step 22: squid jigging (eging). Facts from SPECIES.md CP9-C (squid) and CP9-D (egi); colours are retailer
+ *  descriptions and say so. */
+export const SQUID_GUIDE: {
+  title: string;
+  intro: string;
+  items: readonly { title: string; text: string }[];
+  presets: readonly { id: string; label: string; text: string }[];
+} = {
+  title: 'Squid jigging (eging)',
+  intro: 'Cumi-cumi and sotong on an egi: a cloth-covered shrimp-shaped jig with a lead keel and a crown of barbless spikes (kanna).',
+  items: [
+    {
+      title: 'When',
+      text: 'At night under lights: squid rise to the surface and come to light (SeaLifeBase), so fish under jetty, kelong and boat lights. Bigfin reef squid hunt the shallows at dusk and at night; by day they sit deeper, near rocks, reef or seagrass.',
+    },
+    { title: 'Season', text: 'Regional, approx.: squid catches peak Sep–Dec in the Karimata Strait and Nov–Dec off Bangka. No Batam data yet.' },
+    {
+      title: 'Shore (eging)',
+      text: 'Egi 2.0–2.5 for small squid under lights, 2.5–3.5 from rocks, jetties and seagrass edges. Cast, let it sink, jerk-jerk, let it fall: squid take on the fall. Rod 8\'3"–8\'6" L–M, 2500–3000 spinning reel, PE 0.6–0.8, fluoro leader 1.5–3 号 (≈ 6–12 lb), 0.5–1.5 m.',
+    },
+    {
+      title: 'Boat (tip-run)',
+      text: 'TR egi + clip-on sinker from a drifting boat in 10–50 m. Sinker ≈ depth × 1 g, or the weight that puts the line at 45° (Yamashita). Jerk about 5 times, then stop and watch the rod tip while the drift pulls the egi sideways. Ask the boat which weight to use.',
+    },
+    {
+      title: 'Colours (retailer descriptions, approx.)',
+      text: 'Clear water or daytime: natural or blue body, gold tape. Murky water or after rain: green neon body, red tape. Night or low light: red tape (a dark silhouette) or a glow body.',
+    },
+    {
+      title: 'Clean-up',
+      text: 'Bag squid before cleaning them. Rinse the ink off the jetty or deck, and take your line and bags home.',
+    },
+  ],
+  presets: [
+    { id: 'cumi-dermaga', label: 'Cumi dari dermaga', text: 'Shore eging: 5 m, egi 2.5, PE 0.6, 10 lb fluoro 1 m.' },
+    { id: 'sotong-tiprun', label: 'Sotong tip-run', text: 'Boat tip-run: 20 m, TR egi 3.5, PE 0.6, 10 lb fluoro 1.5 m.' },
+  ],
+};
+
 export const BITE_STEPS: readonly { title: string; text: string }[] = [
   { title: 'Drop', text: 'Free-spool to the bottom, then wind 1–2 turns.' },
   { title: 'Wait', text: 'Keep the line tight; taps are a fish testing the bait.' },
@@ -90,87 +132,6 @@ export const TIPS: readonly { title: string; text: string }[] = [
   {
     title: 'North monsoon (Dec–Mar)',
     text: 'Go out in calm windows, fish the lee side of islands, and check the BMKG marine forecast.',
-  },
-];
-
-export interface ChecklistCategory {
-  id: string;
-  title: string;
-  items: { id: string; label: string }[];
-}
-
-export const CHECKLIST: readonly ChecklistCategory[] = [
-  {
-    id: 'fishing',
-    title: 'Fishing gear',
-    items: [
-      { id: 'fishing-jig-rod', label: 'Jigging rod + reel' },
-      { id: 'fishing-bottom-rod', label: 'Bottom rod + reel' },
-      { id: 'fishing-jig-box', label: 'Jig box' },
-      { id: 'fishing-leaders', label: 'Leader spools (20/40/60 lb + wire)' },
-      { id: 'fishing-terminal', label: 'Terminal tackle (circle hooks, swivels, 3–8 oz sinkers, sabiki)' },
-      { id: 'fishing-tools', label: 'Tools (pliers, braid scissors, lip grip, landing net)' },
-    ],
-  },
-  {
-    id: 'bait',
-    title: 'Bait & catch',
-    items: [
-      { id: 'bait-udang', label: 'Live udang with an aerator' },
-      { id: 'bait-frozen', label: 'Frozen sotong and selar' },
-      { id: 'bait-knife', label: 'Knife + cutting board' },
-      { id: 'bait-cooler', label: '50 L fish cooler with ice slurry' },
-      { id: 'bait-ikejime', label: 'Ikejime spike' },
-      { id: 'bait-bags', label: 'Zip bags + rags' },
-    ],
-  },
-  {
-    id: 'bbq',
-    title: 'BBQ',
-    items: [
-      { id: 'bbq-grill', label: 'Portable grill (charcoal on the beach, gas burner on board)' },
-      { id: 'bbq-charcoal', label: 'Coconut-shell charcoal + fire starter' },
-      { id: 'bbq-tools', label: 'Tongs, fish basket, foil' },
-      { id: 'bbq-seasoning', label: 'Seasoning (lime, garlic, salt, kecap manis, sambal)' },
-      { id: 'bbq-rice', label: 'Rice + plates' },
-      { id: 'bbq-extinguisher', label: 'Fire extinguisher or water bucket beside the grill' },
-    ],
-  },
-  {
-    id: 'drinks',
-    title: 'Beer & drinks',
-    items: [
-      { id: 'drinks-cooler', label: '40 L drinks cooler' },
-      { id: 'drinks-ice', label: 'Ice (about 2 bags per cooler)' },
-      { id: 'drinks-beer', label: 'Beer (4–6 cans per drinker)' },
-      { id: 'drinks-water', label: 'Drinking water (3 L per person minimum)' },
-      { id: 'drinks-isotonic', label: 'Isotonic or coconut water' },
-      { id: 'drinks-opener', label: 'Opener + trash bags' },
-    ],
-  },
-  {
-    id: 'safety',
-    title: 'Sun & safety',
-    items: [
-      { id: 'safety-lifejackets', label: 'Life jackets for everyone' },
-      { id: 'safety-sun', label: 'SPF 50, hat, buff, UPF shirt' },
-      { id: 'safety-sunglasses', label: 'Polarised sunglasses' },
-      { id: 'safety-rain', label: 'Rain jacket' },
-      { id: 'safety-firstaid', label: 'First aid kit (antiseptic, seasick pills, hook-out tool)' },
-      { id: 'safety-phone', label: 'Phone in a dry bag + power bank + torch' },
-    ],
-  },
-  {
-    id: 'comfort',
-    title: 'Food & comfort',
-    items: [
-      { id: 'comfort-meals', label: 'Breakfast + lunch' },
-      { id: 'comfort-snacks', label: 'Snacks' },
-      { id: 'comfort-towel', label: 'Towel + dry clothes' },
-      { id: 'comfort-repellent', label: 'Insect repellent' },
-      { id: 'comfort-toilet', label: 'Toilet paper + wet wipes' },
-      { id: 'comfort-cash', label: 'Cash (fuel, ice, parking, boatman tip)' },
-    ],
   },
 ];
 

@@ -4,7 +4,6 @@ import type { Route } from './types';
 import { STORAGE_LAST, getState, initStore, listenerCount, parseHash, safeSet, subscribe } from './state';
 import { render as renderDesigner } from './views/designer';
 import { render as renderTackle } from './views/tackle';
-import { render as renderGuide } from './views/guide';
 import { SPECIES } from './data/species';
 
 // CP8p: the Fish tab hotlinks photos from Wikimedia; open the (CORS) connections while the fish chunk loads. Only on
@@ -23,16 +22,14 @@ function preconnectPhotos(): void {
 }
 
 /** Each view renders into the root and returns its dispose function. */
-const VIEWS: Record<Route, (root: HTMLElement) => () => void> = {
-  designer: renderDesigner,
-  tackle: renderTackle,
-  // CP7c: the Fish tab (glossary, swim tank, species facts) is a lazy, precached chunk; "Loading…" only if it takes > 150 ms
-  fish: (root) => {
-    preconnectPhotos();
+/** A lazy, precached view chunk; "Loading…" only if it takes > 150 ms. */
+function lazyView(load: () => Promise<{ render: (root: HTMLElement) => () => void }>, before?: () => void) {
+  return (root: HTMLElement): (() => void) => {
+    before?.();
     let d: (() => void) | null = null;
     let dead = false;
     const t = setTimeout(() => (root.innerHTML = '<p class="muted">Loading…</p>'), 150);
-    void import('./views/fish').then((m) => {
+    void load().then((m) => {
       clearTimeout(t);
       if (!dead) d = m.render(root);
     });
@@ -41,8 +38,16 @@ const VIEWS: Record<Route, (root: HTMLElement) => () => void> = {
       clearTimeout(t);
       d?.();
     };
-  },
-  guide: renderGuide,
+  };
+}
+
+const VIEWS: Record<Route, (root: HTMLElement) => () => void> = {
+  designer: renderDesigner,
+  tackle: renderTackle,
+  // CP7c: the Fish tab (glossary, swim tank, species facts) is a lazy, precached chunk; "Loading…" only if it takes > 150 ms
+  fish: lazyView(() => import('./views/fish'), preconnectPhotos),
+  // CP9d: the Guide (setups, tips, squid section) is a lazy, precached chunk too (entry budget)
+  guide: lazyView(() => import('./views/guide')),
 };
 
 const svg = (paths: string) =>

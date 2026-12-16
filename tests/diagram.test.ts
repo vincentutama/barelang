@@ -1,14 +1,17 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import type { AppState, PaternosterRig, RigKind } from '../src/types';
 import { RIG_KINDS, defaultRig } from '../src/data/rigs';
 import { loadPreset } from '../src/data/presets';
 import { defaultState } from '../src/state';
-import { CLOSEUP_H, CLOSEUP_W, closeupSvg, fmtOz, jigLengthPx } from '../src/diagram/closeup';
+import { CLOSEUP_H, CLOSEUP_W, closeupSvg, loadEgiCloseup, fmtOz, jigLengthPx } from '../src/diagram/closeup';
 import { WATER_H, WATER_W, waterviewSvg, zoneLabel } from '../src/diagram/waterview';
 import { boxesOverlap, textBoxes } from '../src/diagram/shared';
 import { targetZones, zoneNames } from '../src/species-advice';
+
+// CP9d: the egi close-up is a lazy chunk
+beforeAll(() => loadEgiCloseup());
 
 function fromPreset(id: string): AppState {
   const p = loadPreset(id)!;
@@ -32,12 +35,15 @@ const CASES: [string, AppState][] = [
   ['kerapu-reef', fromPreset('kerapu-reef')],
   ['talang-speed', fromPreset('talang-speed')],
   ['tenggiri-live', fromPreset('tenggiri-live')],
+  ['cumi-dermaga', fromPreset('cumi-dermaga')], // CP9d egi casting
+  ['sotong-tiprun', fromPreset('sotong-tiprun')], // CP9d egi tip-run (+ a sinker below)
+  ['sotong-tiprun-15g', { ...fromPreset('sotong-tiprun'), rig: { kind: 'egi', method: 'tiprun', grade: 3.5, sink: 'standard', sinkerG: 15 } }],
   ['noHold', noHold()],
   ['zones', zones()], // 4.Y: target-zone bands must obey the SVG rules too
 ];
 function zones(): AppState {
   const s = defaultState();
-  s.conditions.species = ['alu-alu', 'tenggiri', 'kerapu'];
+  s.conditions.species = ['pickhandle-barracuda', 'tenggiri', 'orange-spotted-grouper'];
   return s;
 }
 
@@ -132,7 +138,7 @@ describe('diagram content', () => {
 
 // J1 (PLAN 4.Z): every target zone is labelled, and no two labels of the water view overlap.
 describe('water view zone labels (J1)', () => {
-  const SETS = [['kerapu'], ['tenggiri'], ['alu-alu'], ['kerapu', 'tenggiri', 'alu-alu']];
+  const SETS = [['orange-spotted-grouper'], ['tenggiri'], ['pickhandle-barracuda'], ['orange-spotted-grouper', 'tenggiri', 'pickhandle-barracuda']];
   for (const [name, base] of CASES)
     for (const set of SETS)
       for (const D of [5, 18, 40])

@@ -74,6 +74,31 @@ export const RODS: readonly RodType[] = [
     action: 'Moderate-fast',
     bestFor: 'Drifting live selar or tamban for pelagics',
   },
+  // CP9d (SPECIES.md CP9-D: Yamashita / Shimano eging and tip-run guides)
+  {
+    id: 'eging',
+    name: 'Eging (shore squid)',
+    lengthFt: `8'3"–8'6"`,
+    reel: 'spinning',
+    pe: { min: 0.3, max: 1 },
+    weightG: { min: 10, max: 26 },
+    weightNote: 'Egi 2.0–4.0',
+    power: 'L–M',
+    action: 'Fast',
+    bestFor: 'Casting egi for squid and cuttlefish',
+  },
+  {
+    id: 'tiprun',
+    name: 'Tip-run (boat squid)',
+    lengthFt: `6'6"–7'0"`,
+    reel: 'spinning',
+    pe: { min: 0.4, max: 1 },
+    weightG: { min: 20, max: 90 },
+    weightNote: 'TR egi + sinker',
+    power: 'L–M (M–MH deep/fast)',
+    action: 'Soft solid tip',
+    bestFor: 'TR egi from a drifting boat for squid and cuttlefish',
+  },
 ];
 
 export function rodById(id: string): RodType | undefined {

@@ -1,6 +1,6 @@
 // Species that do something (PLAN 4.Y): pure helpers, data-driven from species.ts. Nothing here changes state.
 import type { AppState, Clarity, RigKind, Zone } from './types';
-import { speciesById } from './data/species';
+import { displayName, speciesById } from './data/species';
 import { RIG_KINDS, RIG_LABELS, colourForClarity } from './data/rigs';
 
 const ZONE_ORDER: readonly Zone[] = ['surface', 'mid', 'bottom'];
@@ -14,7 +14,7 @@ export function rigFit(ids: string[]): Map<RigKind, string[]> {
   const sel = selected(ids);
   const out = new Map<RigKind, string[]>();
   for (const k of RIG_KINDS) {
-    const names = sel.filter((sp) => sp.rigs.includes(k)).map((sp) => sp.name);
+    const names = sel.filter((sp) => sp.rigs.includes(k)).map(displayName);
     if (names.length) out.set(k, names);
   }
   return out;
@@ -47,14 +47,14 @@ export function zoneBand(z: Zone, depthM: number): { fromM: number; toM: number 
 export function zoneNames(ids: string[], z: Zone): string[] {
   return selected(ids)
     .filter((sp) => sp.zone === z)
-    .map((sp) => sp.name);
+    .map(displayName);
 }
 
 /** Toothy species selected and no wire on. canAdd = the rig has a wire field (paternoster, float). */
 export function wirePrompt(s: AppState): { names: string[]; canAdd: boolean } | null {
   const names = selected(s.conditions.species)
     .filter((sp) => sp.needsWire)
-    .map((sp) => sp.name);
+    .map(displayName);
   if (!names.length) return null;
   const r = s.rig;
   if ((r.kind === 'paternoster' || r.kind === 'float') && r.wire.on) return null;
@@ -81,7 +81,7 @@ export function colourAdvice(clarity: Clarity, ids: string[]): { id: string; why
 
 /** "Kerapu" / "Kerapu, Jenahak" / "Kerapu, Jenahak +2" / "". */
 export function targetsText(ids: string[]): string {
-  const names = selected(ids).map((sp) => sp.name);
+  const names = selected(ids).map(displayName);
   if (names.length <= 2) return names.join(', ');
   return `${names.slice(0, 2).join(', ')} +${names.length - 2}`;
 }
@@ -153,7 +153,7 @@ export function targetTags(s: AppState, maxSpecies = Infinity): { text: string; 
   if (k) tags.push({ text: `Best: ${RIG_LABELS[k]}`, kind: 'best' });
   const sp = selected(s.conditions.species);
   const shown = Math.max(0, Math.min(sp.length, maxSpecies));
-  for (const x of sp.slice(0, shown)) tags.push({ text: `${x.name}, ${x.zone}`, kind: 'species' });
+  for (const x of sp.slice(0, shown)) tags.push({ text: `${displayName(x)}, ${x.zone}`, kind: 'species' });
   if (shown < sp.length) tags.push({ text: `+${sp.length - shown} more`, kind: 'more' });
   return tags;
 }

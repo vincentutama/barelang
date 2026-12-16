@@ -6,7 +6,7 @@ import { downloadBlob, exportPng, keyNumbers, pngFilename, shareText, shareUrl, 
 import { CLARITIES, CURRENTS, RIG_LABELS, limitDeg } from '../data/rigs';
 import { leanFor } from '../tackle/checks';
 import { adviceNote, targetTags } from '../species-advice';
-import { closeupSvg } from '../diagram/closeup';
+import { closeupSvg, egiCloseupReady, loadEgiCloseup } from '../diagram/closeup';
 import { waterviewSvg } from '../diagram/waterview';
 import { esc, patchHtmlIfChanged, patchSvgIfChanged, setHtmlIfChanged } from './html';
 import type { ActionView } from '../action/view';
@@ -157,7 +157,7 @@ export function viewerHtml(opts: { route: ViewerRoute }): string {
 
 /** "19.4 m" → value + unit span (the unit is set smaller and muted); "—" and "None holds" have no unit. */
 export function valueHtml(v: string): string {
-  const m = /^(.*?)\s(m|kg|oz|g)$/.exec(v);
+  const m = /^(.*?)\s(m|kg|oz|g|s|s\/m)$/.exec(v);
   return m ? `${esc(m[1])}<span class="unit"> ${m[2]}</span>` : esc(v);
 }
 
@@ -166,7 +166,7 @@ export function resultsHtml(s: AppState): { strip: string; note: string } {
   const k = keyNumbers(s);
   const item = (label: string, value: string) =>
     `<div class="rs-item"><span class="rs-val">${valueHtml(value)}</span><span class="rs-label">${esc(label)}</span></div>`;
-  const items = item('Line out', k.lineOut) + item('Offset', k.offset) + item('Recommended', k.recommended) + item('Drag (approx.)', k.drag);
+  const items = k.rows.map(([l, v]) => item(l, v)).join('');
   // J5: "lean, " is dropped on phones so "limit 25°" never truncates
   const label = k.level === 'na' ? 'line lean' : `<span class="rs-lean-word">lean, </span>limit ${k.limitDeg}°`;
   return {
@@ -237,7 +237,15 @@ export function mountViewer(root: HTMLElement, opts: { route: ViewerRoute; onHot
   let both = bothFit();
 
   // the screen diagrams carry the hotspot layer (CP7b); the share PNG / export never do
-  const svgFor = (p: SvgPane, s: AppState) => (p === 'closeup' ? closeupSvg(s, 'cu', { hot: true }) : waterviewSvg(s, 'wv', { hot: true }));
+  const svgFor = (p: SvgPane, s: AppState) => {
+    if (p !== 'closeup') return waterviewSvg(s, 'wv', { hot: true });
+    // CP9d: the egi drawing is a lazy chunk; the placeholder shows for ~1 frame (precached), then the pane re-renders
+    if (s.rig.kind === 'egi' && !egiCloseupReady())
+      void loadEgiCloseup().then(() => {
+        if (!disposed) renderPanes(getState());
+      });
+    return closeupSvg(s, 'cu', { hot: true });
+  };
   let hotActive: string | null = null;
   function applyHot(): void {
     for (const el of panes.querySelectorAll('[data-hot-active]')) {

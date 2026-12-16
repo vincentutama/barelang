@@ -29,6 +29,7 @@ import {
   trebleHook,
 } from './shared';
 import { hotLayer, unionBox } from '../hot';
+import type { egiCloseupPart as EgiPart } from './egi-closeup';
 import type { HotBox } from '../hot';
 
 export const CLOSEUP_W = 360;
@@ -304,6 +305,31 @@ function jigRig(r: JigRig, t: Tackle, p: string): Part {
   };
 }
 
+// ---- CP9d egi: the drawing is a lazy chunk (entry budget). Until it lands the close-up is a same-size placeholder;
+// the viewer re-renders when it does, the PNG export and the tests await loadEgiCloseup() first. ----
+
+let egiPart: typeof EgiPart | null = null;
+let egiLoad: Promise<void> | null = null;
+/** Load the egi close-up drawing once (resolves at once when it is already in). */
+export function loadEgiCloseup(): Promise<void> {
+  egiLoad ??= import('./egi-closeup').then((m) => {
+    egiPart = m.egiCloseupPart;
+  });
+  return egiLoad;
+}
+export function egiCloseupReady(): boolean {
+  return egiPart !== null;
+}
+
+function egiPlaceholder(): Part {
+  return {
+    label: `${RIG_LABELS.egi}: loading the drawing`,
+    defs: '',
+    body: text(CLOSEUP_W / 2, CLOSEUP_H / 2, 'Loading the egi drawing…', { size: 15, fill: COLOURS.muted, anchor: 'middle' }),
+    hot: [],
+  };
+}
+
 /** opts.hot (screen viewer only, CP7b): append the hotspot layer. Without it the output is byte-identical to CP7a. */
 export function closeupSvg(state: AppState, idPrefix = 'cu', opts: { hot?: boolean } = {}): string {
   const { rig, tackle } = state;
@@ -312,7 +338,11 @@ export function closeupSvg(state: AppState, idPrefix = 'cu', opts: { hot?: boole
       ? paternoster(rig, tackle, idPrefix)
       : rig.kind === 'float'
         ? floatRig(rig, tackle, idPrefix)
-        : jigRig(rig, tackle, idPrefix);
-  const body = opts.hot ? part.body + hotLayer(part.hot, CLOSEUP_W, CLOSEUP_H) : part.body;
+        : rig.kind === 'egi'
+          ? egiPart
+            ? egiPart(rig, tackle, state.conditions.depthM, idPrefix)
+            : egiPlaceholder()
+          : jigRig(rig, tackle, idPrefix);
+  const body = opts.hot && part.hot.length ? part.body + hotLayer(part.hot, CLOSEUP_W, CLOSEUP_H) : part.body;
   return svgRoot({ idPrefix, w: CLOSEUP_W, h: CLOSEUP_H, label: part.label, defs: part.defs, body });
 }

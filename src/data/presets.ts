@@ -2,6 +2,7 @@ import type { MainLine, Preset, ReelId } from '../types';
 import { mainDiameterMm } from './lines';
 import { capacityM, reelById } from './reels';
 import { defaultFloat, defaultPaternoster } from './rigs';
+import { defaultEgi } from './egi';
 
 /** Spool metres = reel capacity for the main line (reel ids below are fixed, so lookup succeeds). */
 function spoolFor(reelId: ReelId, main: MainLine): number {
@@ -13,7 +14,7 @@ export const PRESETS: readonly Preset[] = [
   {
     id: 'kerapu-reef',
     label: 'Kerapu on the reef',
-    conditions: { depthM: 18, current: 'moderate', clarity: 'green', species: ['kerapu'] },
+    conditions: { depthM: 18, current: 'moderate', clarity: 'green', species: ['orange-spotted-grouper'] },
     rig: defaultPaternoster(),
     tackle: {
       rodId: 'bottom',
@@ -52,7 +53,7 @@ export const PRESETS: readonly Preset[] = [
   {
     id: 'micro-mixed',
     label: 'Mixed micro jig',
-    conditions: { depthM: 10, current: 'slack', clarity: 'green', species: ['kerisi', 'selar', 'kerapu'] },
+    conditions: { depthM: 10, current: 'slack', clarity: 'green', species: ['kerisi', 'selar', 'orange-spotted-grouper'] },
     rig: { kind: 'microJig', jigGrams: 30, material: 'lead', colour: 'glow', assist: 'front+tail' },
     tackle: {
       rodId: 'micro',
@@ -69,7 +70,7 @@ export const EXTRA_PRESETS: readonly Preset[] = [
   {
     id: 'spj-reef',
     label: 'Slow pitch on the reef',
-    conditions: { depthM: 20, current: 'moderate', clarity: 'green', species: ['kerapu', 'kakap-merah', 'jenahak'] },
+    conditions: { depthM: 20, current: 'moderate', clarity: 'green', species: ['orange-spotted-grouper', 'malabar-red-snapper', 'jenahak'] },
     rig: { kind: 'slowPitch', jigGrams: 120, material: 'lead', colour: 'glow', assist: 'front' },
     tackle: {
       rodId: 'spj',
@@ -82,7 +83,7 @@ export const EXTRA_PRESETS: readonly Preset[] = [
   {
     id: 'inchiku-reef',
     label: 'Inchiku on the reef',
-    conditions: { depthM: 15, current: 'light', clarity: 'green', species: ['kakap-merah', 'kerapu', 'gerut'] },
+    conditions: { depthM: 15, current: 'light', clarity: 'green', species: ['malabar-red-snapper', 'orange-spotted-grouper', 'gerut'] },
     rig: { kind: 'inchiku', jigGrams: 80, material: 'lead', colour: 'orange-gold', assist: 'front' },
     tackle: {
       rodId: 'tai',
@@ -92,9 +93,42 @@ export const EXTRA_PRESETS: readonly Preset[] = [
       spoolM: spoolFor('oh-small', { kind: 'pe', rating: 1 }),
     },
   },
+  // CP9d step 21 (guide-only, like the two above)
+  {
+    id: 'cumi-dermaga',
+    label: 'Cumi dari dermaga',
+    conditions: { depthM: 5, current: 'light', clarity: 'green', species: ['pencil-squid', 'bigfin-reef-squid'] },
+    rig: defaultEgi('cast'),
+    tackle: {
+      rodId: 'eging',
+      reelId: 'sp3000',
+      main: { kind: 'pe', rating: 0.6 },
+      leader: { material: 'fluoro', lb: 10, lengthM: 1 },
+      spoolM: spoolFor('sp3000', { kind: 'pe', rating: 0.6 }),
+    },
+  },
+  {
+    id: 'sotong-tiprun',
+    label: 'Sotong tip-run',
+    conditions: { depthM: 20, current: 'light', clarity: 'green', species: ['bigfin-reef-squid', 'cuttlefish'] },
+    rig: defaultEgi('tiprun'),
+    tackle: {
+      rodId: 'tiprun',
+      reelId: 'sp3000',
+      main: { kind: 'pe', rating: 0.6 },
+      leader: { material: 'fluoro', lb: 10, lengthM: 1.5 },
+      spoolM: spoolFor('sp3000', { kind: 'pe', rating: 0.6 }),
+    },
+  },
 ];
 
 export const DEFAULT_PRESET_ID = 'kerapu-reef';
+
+/** CP9e (user decision): the Setup chips, 2 × 3 — the 4 originals, then both egi presets (they stay in the Guide too). */
+export const SETUP_PRESETS: readonly Preset[] = [
+  ...PRESETS,
+  ...['cumi-dermaga', 'sotong-tiprun'].map((id) => EXTRA_PRESETS.find((p) => p.id === id)!),
+];
 
 /** Any preset (designer chips + guide-only). */
 export function presetById(id: string): Preset | undefined {

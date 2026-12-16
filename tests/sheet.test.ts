@@ -7,7 +7,7 @@ import { SHEET_GROUPS, SHEET_MQ, paneFor } from '../src/views/sheet';
 import { actValue } from '../src/views/sheet-ctl';
 import { targetsHtml } from '../src/views/viewer';
 import { targetTags } from '../src/species-advice';
-import { SPECIES_IDS } from '../src/data/species';
+import { SPECIES } from '../src/data/species';
 import { SPECIES_INFO } from '../src/data/species-info';
 
 function withKind(k: RigKind): AppState {
@@ -23,9 +23,9 @@ describe('actValue', () => {
     expect(actValue('designer', 'conditions', s)).toBe(`${s.conditions.depthM} m`);
     s.conditions.depthM = 18;
     expect(actValue('designer', 'conditions', s)).toBe('18 m');
-    s.conditions.species = ['kerapu'];
+    s.conditions.species = ['orange-spotted-grouper'];
     expect(actValue('designer', 'targets', s)).toBe('Kerapu');
-    s.conditions.species = ['kerapu', 'tenggiri'];
+    s.conditions.species = ['orange-spotted-grouper', 'tenggiri'];
     expect(actValue('designer', 'targets', s)).toBe('Kerapu +1');
     s.conditions.species = [];
     expect(actValue('designer', 'targets', s)).toBe('None');
@@ -84,7 +84,7 @@ describe('paneFor', () => {
 describe('F1 targets row', () => {
   const many = (): AppState => {
     const s = defaultState();
-    s.conditions.species = ['kerapu', 'tenggiri', 'talang', 'jenahak', 'whiptail'];
+    s.conditions.species = ['orange-spotted-grouper', 'tenggiri', 'talang', 'jenahak', 'whiptail-bream'];
     return s;
   };
   it('warn and best come before the species; "+N more" folds the rest', () => {
@@ -99,11 +99,12 @@ describe('F1 targets row', () => {
 });
 
 describe('CP7a open questions (orchestrator decisions)', () => {
-  it('kuwe + GT carry a "sharp scutes" tag; kerisi none; GT no longer lists "kuwe"', () => {
-    expect(SPECIES_INFO.kuwe!.risks.scutes).toBe(true);
+  it('kuwe (bigeye) + GT carry a "sharp scutes" tag; kerisi none; GT no longer lists "kuwe"', () => {
+    expect(SPECIES_INFO['bigeye-trevally']!.risks.scutes).toBe(true);
     expect(SPECIES_INFO.gt!.risks.scutes).toBe(true);
     expect(SPECIES_INFO.gt!.names.map((n) => n.name)).not.toContain('kuwe');
-    const withScutes = SPECIES_IDS.filter((id) => SPECIES_INFO[id]!.risks.scutes);
-    expect(withScutes.sort()).toEqual(['gt', 'kuwe']);
+    const withScutes = SPECIES.filter((sp) => SPECIES_INFO[sp.id]!.risks.scutes).map((sp) => sp.id);
+    // CP9b: the two new Carangoides (kuwe split) have scutes too (SPECIES.md CP9-C)
+    expect(withScutes.sort()).toEqual(['bigeye-trevally', 'coastal-trevally', 'gt', 'yellowspotted-trevally']);
   });
 });

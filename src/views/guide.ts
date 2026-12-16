@@ -1,5 +1,5 @@
 // Guide (spec §7.4 + §9, PLAN CP4 step 6): setups, bite steps, tips, gear checklist, beer rules.
-import { BEER_RULES, BITE_STEPS, CHECKLIST, SETUPS, TIPS } from '../data/guide';
+import { BEER_RULES, BITE_STEPS, CHECKLIST, SETUPS, SQUID_GUIDE, TIPS } from '../data/guide';
 import { GEAR_IDS, STORAGE_GEAR, applyPreset, parseGear, safeGet, safeSet, serializeGear } from '../state';
 import { esc } from './html';
 
@@ -77,6 +77,18 @@ function shellHtml(): string {
   <section aria-labelledby="setups-title">
     <h2 id="setups-title">Six setups</h2>
     <div class="setups">${setupsHtml()}</div>
+  </section>
+
+  <section class="panel squid" aria-labelledby="squid-title">
+    <h2 id="squid-title">${esc(SQUID_GUIDE.title)}</h2>
+    <p>${esc(SQUID_GUIDE.intro)}</p>
+    <ul class="tips">${SQUID_GUIDE.items.map((t) => `<li><strong>${esc(t.title)}.</strong> ${esc(t.text)}</li>`).join('')}</ul>
+    <div class="squid-open">${SQUID_GUIDE.presets
+      .map(
+        (p) =>
+          `<p><strong id="squid-${p.id}-title">${esc(p.label)}.</strong> ${esc(p.text)} <button type="button" class="btn" id="open-${p.id}" data-action="open" data-preset="${esc(p.id)}" aria-describedby="squid-${p.id}-title">Open in designer</button></p>`,
+      )
+      .join('')}</div>
   </section>
 
   <section class="panel" aria-labelledby="bite-title">

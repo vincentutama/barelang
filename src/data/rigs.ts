@@ -8,6 +8,7 @@ import type {
   Rig,
   RigKind,
 } from '../types';
+import { defaultEgi } from './egi';
 
 // Spec §4.1 — current speeds. Exported once, here.
 export const CURRENTS: Record<CurrentKey, { label: string; ms: number }> = {
@@ -26,7 +27,7 @@ export const CLARITIES: Record<Clarity, { label: string }> = {
 };
 export const CLARITY_KEYS: readonly Clarity[] = ['murky', 'green', 'clear'];
 
-export const RIG_KINDS: readonly RigKind[] = ['paternoster', 'float', 'slowPitch', 'speedJig', 'microJig', 'inchiku'];
+export const RIG_KINDS: readonly RigKind[] = ['paternoster', 'float', 'slowPitch', 'speedJig', 'microJig', 'inchiku', 'egi'];
 export const JIG_KINDS: readonly JigKind[] = ['slowPitch', 'speedJig', 'microJig', 'inchiku'];
 
 export const RIG_LABELS: Record<RigKind, string> = {
@@ -36,9 +37,10 @@ export const RIG_LABELS: Record<RigKind, string> = {
   speedJig: 'Speed jig',
   microJig: 'Micro jig',
   inchiku: 'Inchiku / tai rubber',
+  egi: 'Egi (squid jig)',
 };
 
-/** Lean-angle limit in degrees: 30 for bait rigs, 25 for jigs (spec §5.2). */
+/** Lean-angle limit in degrees: 30 for bait rigs, 25 for jigs (spec §5.2); egi tip-run 45 (Yamashita: line at 45°). */
 export const LIMIT_DEG: Record<RigKind, number> = {
   paternoster: 30,
   float: 30,
@@ -46,13 +48,14 @@ export const LIMIT_DEG: Record<RigKind, number> = {
   speedJig: 25,
   microJig: 25,
   inchiku: 25,
+  egi: 45,
 };
 export function limitDeg(kind: RigKind): number {
   return LIMIT_DEG[kind];
 }
 
 export function isJigKind(kind: RigKind): kind is JigKind {
-  return kind !== 'paternoster' && kind !== 'float';
+  return kind !== 'paternoster' && kind !== 'float' && kind !== 'egi';
 }
 
 export interface NumRange {
@@ -158,5 +161,6 @@ export function defaultFloat(): FloatRig {
 export function defaultRig(kind: RigKind): Rig {
   if (kind === 'paternoster') return defaultPaternoster();
   if (kind === 'float') return defaultFloat();
+  if (kind === 'egi') return defaultEgi('cast');
   return { kind, ...JIG_DEFAULTS[kind] };
 }

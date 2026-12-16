@@ -77,3 +77,33 @@ export function recommendJigGrams(
 export function dragSettingKg(breakLb: number): { low: number; high: number } {
   return { low: breakLb * 0.25 * LB_TO_KG, high: breakLb * 0.3 * LB_TO_KG };
 }
+
+// ---- CP9d egi (squid jig) ----
+
+/** Yamashita TR sinker sizes (g); 0 = no sinker. */
+export const TIPRUN_SINKER_STEPS: readonly number[] = [0, 7, 10, 15, 20, 30, 40, 50, 60];
+
+/** Free-fall time to the bottom (s) = depth · s/m. */
+export function egiFallSeconds(depthM: number, spm: number): number {
+  return depthM * spm;
+}
+
+/** Upper bound of the down-current drift during the fall (m), if the egi drifts with the water. */
+export function fallDriftM(currentMs: number, depthM: number, spm: number): number {
+  return currentMs * depthM * spm;
+}
+
+/** Lightest TR sinker (g) that holds the egi + sinker within maxDeg (lead; egi body buoyancy ignored), or null. */
+export function recommendTipRunSinkerG(
+  depthM: number,
+  speedMs: number,
+  diameterMm: number,
+  egiG: number,
+  maxDeg = 45,
+): number | null {
+  for (const g of TIPRUN_SINKER_STEPS) {
+    const r = leanAngle(depthM, speedMs, diameterMm, egiG + g, 'lead');
+    if (r.holds && withinLimit(r.deg, maxDeg)) return g;
+  }
+  return null;
+}

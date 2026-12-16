@@ -24,16 +24,18 @@ Works in any modern browser. Add it to your home screen and it works offline, ev
 
 ## What it does
 
-- **Rig designer:** six rigs (bottom paternoster, live bait float, slow pitch jig, speed jig, micro jig and inchiku
-  / tai rubber). Set depth, current and water clarity, and the drawing, sinker or jig weight and line angle update as you go.
+- **Rig designer:** seven rigs (bottom paternoster, live bait float, slow pitch jig, speed jig, micro jig, inchiku
+  / tai rubber, and egi for squid, cast from the jetty or fished tip-run from a boat). Set depth, current and water clarity, and the drawing, sinker or jig weight and line angle update as you go.
 - **Water view:** shows how much line is out, how far the rig drifts from the boat and whether it holds bottom,
   with the target fish's zone drawn in.
 - **Action view:** an animated 3D sketch of how to work each jig or lure.
 - **Tackle check:** rod, reel, line and leader are checked against each other and against the rig, with plain
   warnings and a fix, like "the leader is much stronger than the main line, so the braid breaks first", "a big fish
   could spool you" or "the jig is outside the rod's range".
-- **Fish glossary:** the species caught around Barelang, with local, English and scientific names, a real photo,
-  ID features, behaviour, typical size and how to catch them. Tap "Target in the designer" to rig for one.
+- **Fish glossary:** 40 species from around Barelang, with local, English and scientific names, a real photo,
+  ID features, behaviour, typical size and how to catch them. 31 are targets (fish, squid and cuttlefish): tap
+  "Target in the designer" to rig for one. The other 9 rays and sharks are **know & release**, with their
+  conservation status, safe handling and how to let them go; the app never suggests a rig for them.
 - **Guide:** how to fish each rig (drop, wait, wind, lift), picking weight, colour and time, monsoon seasons, and a
   trip checklist.
 - **Share:** every rig is a link. Send it to your fishing mates, or save it as an image.
@@ -96,8 +98,9 @@ re-render them with headless Chrome by running `sh scripts/make-icons.sh` from t
 
 ### Measured (2026-12-16, local preview build)
 
-- Lighthouse 13.6.0 mobile, median of 3 runs (Performance / Accessibility): `#designer` 94 / 100, `#tackle` 98 / 100,
-  `#fish` 97 / 100, `#guide` 100 / 100; no layout shift (CLS 0). Scores on GitHub Pages will vary with network and device.
+- Lighthouse 13.6.0 mobile, median of 3 runs (Performance / Accessibility): `#designer` 98 / 100, `#tackle` 97 / 100,
+  `#fish` 96 / 100, `#guide` 97 / 100, with no layout shift (CLS 0) on these routes. Species pages score 84–89 because
+  their photo loads from Wikimedia or iNaturalist. Scores on GitHub Pages will vary with network and device.
 - Render time per drag frame (4× CPU throttle): 5.9–7.3 ms on average.
 
 See [ROADMAP.md](ROADMAP.md) for what's planned next.
@@ -146,7 +149,7 @@ Fish photos are not part of this repository; they are shown from their source un
 - Cuttlefish · Sotong (*Sepiidae*): portioid, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), [source](https://commons.wikimedia.org/wiki/File:Acanthosepion_pharaonis.jpg) (Pharaoh cuttlefish (Acanthosepion pharaonis))
 - Pari totol (*Taeniura lymma*): Diego Delso, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), [source](https://commons.wikimedia.org/wiki/File:Raya_de_arrecife_(Taeniura_lymma),_mar_Rojo,_Egipto,_2023_(cropped).jpg)
 - Pari blentik (*Neotrygon orientalis*): Pauline Walsh Jacobson, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), [source](https://www.inaturalist.org/observations/179853264)
-- Pari bintang (*Maculabatis gerrardi*): no photo yet
+- Pari bintang (*Maculabatis gerrardi*): Ashwit Shetty, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), [source](https://www.inaturalist.org/observations/243381041) (market catch, snout under another ray)
 - Pari ekor lembu (*Pastinachus ater*): stekkelpak (iNaturalist user), [CC0](https://creativecommons.org/publicdomain/zero/1.0/), [source](https://www.inaturalist.org/observations/152634219)
 - Pari macan (*Himantura uarnak*): Dr. Raju Kasambe, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), [source](https://commons.wikimedia.org/wiki/File:Reticulate_Whipray_Himantura_uarnak_01.jpg) (fish market)
 - Pari burung (*Aetobatus ocellatus*): Ewout Knoester, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), [source](https://www.inaturalist.org/observations/13088235)
