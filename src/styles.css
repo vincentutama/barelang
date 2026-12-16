@@ -1,0 +1,2727 @@
+/* Design tokens (spec §10 identity hexes unchanged; PLAN 4.W adds the console tokens) */
+:root {
+  --ground: #0b1f2a;
+  --panel: #10303f;
+  --border: #2e5566;
+  --text: #eaf2f4;
+  --muted: #9fb7c0;
+  --accent: #ff8a3d;
+  --chartreuse: #c8f25a;
+  --current: #4fc3f7;
+  --warn: #f2c14e;
+  --danger: #ff5f7e;
+  /* control outline (WCAG 1.4.11: 3.34:1 on panel, 4.07:1 on ground). Never a text colour. */
+  --edge: #5e828f;
+  /* hover fill (pointer only): text/muted/accent ≥ 4.5 on it; never danger text on it */
+  --raised: #173e4f;
+  /* selected key ("lit key"): --ground text on it 12.2:1 */
+  --lit: #b8e2ee;
+
+  --font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-head: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+
+  /* type scale (px): 13 · 14 · 16 · 20 · 24 · 32 · 56; nothing below 13 */
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.875rem;
+  --fs-body: 1rem;
+  --fs-h2: 1.25rem;
+  --fs-val: 1.5rem;
+  --fs-h1: 2rem;
+  --fs-lean: 3.5rem;
+
+  /* spacing (4-based) */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+
+  --r-surface: 12px; /* rail, screen, cards, popover */
+  --r-ctl: 8px; /* buttons, tracks, inputs, tiles */
+  --r-key: 6px; /* keys inside a track */
+  --tap: 44px;
+  --appbar-h: 48px;
+  --tabbar-h: 56px;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--ground);
+  color: var(--text);
+  font: 400 var(--fs-body) / 1.5 var(--font-body);
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-head);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  margin: 0 0 0.5em;
+}
+h1 {
+  font-size: var(--fs-h1);
+}
+h2 {
+  font-size: var(--fs-val);
+}
+h3 {
+  font-size: var(--fs-h2);
+}
+
+a {
+  color: var(--accent);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  font-size: 16px; /* iOS: no zoom on focus */
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.vh {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: none;
+}
+
+/* ---- App bar (≥ 900) / bottom tab bar (phones) — C1 ---- */
+.brand {
+  display: none;
+}
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.tab {
+  flex: 1 1 0;
+  min-height: var(--tabbar-h);
+  min-width: var(--tap);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+.tab-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.tab[aria-current='page'] {
+  color: var(--text);
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+.tab[aria-current='page'] .tab-icon {
+  color: var(--accent);
+}
+.tab:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (min-width: 900px) {
+  html {
+    scroll-padding-top: calc(var(--appbar-h) + 1rem);
+  }
+  body {
+    padding-bottom: 0;
+  }
+  .appbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: var(--appbar-h);
+    display: flex;
+    align-items: center;
+    gap: var(--s5);
+    padding: 0 var(--s4);
+    background: var(--ground);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    font: 800 1.125rem / 1 var(--font-head);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .brand-icon {
+    width: 20px;
+    height: 20px;
+    color: var(--accent);
+  }
+  .tabbar {
+    position: static;
+    gap: var(--s1);
+    border-top: none;
+    padding: 0;
+    background: none;
+  }
+  .tab {
+    flex: none;
+    flex-direction: row;
+    gap: var(--s2);
+    min-height: var(--tap);
+    padding: 0 var(--s3);
+    font-size: 15px;
+    border-radius: var(--r-ctl) var(--r-ctl) 0 0;
+  }
+  .tab-icon {
+    width: 20px;
+    height: 20px;
+  }
+  .tab[aria-current='page'] {
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+}
+@media (min-width: 900px) and (hover: hover) {
+  .tab:hover {
+    color: var(--text);
+    background: var(--raised);
+  }
+}
+
+/* WCAG 2.4.11: a focused control never scrolls under the fixed bottom tab bar */
+@media (max-width: 899.98px) {
+  html {
+    scroll-padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 8px);
+  }
+}
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--s4);
+}
+main:focus {
+  outline: none;
+}
+.view {
+  min-width: 0;
+}
+
+/* ---- Surfaces ---- */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-surface);
+  padding: var(--s3) var(--s4) var(--s4);
+  margin: 0 0 var(--s4);
+  min-width: 0;
+}
+
+/* ---- Buttons — C7 ---- */
+.btn {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-ctl);
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+.btn:disabled {
+  color: var(--muted);
+  border-color: var(--border);
+  cursor: not-allowed;
+}
+.btn-accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ground);
+}
+.btn-danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.btn-icon {
+  flex: none;
+}
+@media (hover: hover) {
+  .btn:not(:disabled):not(.btn-accent):hover {
+    background: var(--raised);
+  }
+}
+
+/* ---- Option wrapper: the visually hidden input covers its label, so focusing it scrolls the whole option into
+   view (WCAG 2.4.11) instead of a 1 px point at the container's corner ---- */
+.opt {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.opt > input.vh {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  pointer-events: none;
+}
+.opt > label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+input:focus-visible + label {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- Fields ---- */
+fieldset {
+  border: none;
+  margin: 0 0 var(--s4);
+  padding: 0;
+  min-width: 0;
+}
+legend,
+.field-head label {
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  line-height: 1.2;
+  padding: 0;
+  margin-bottom: 6px;
+}
+.hint {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+.field {
+  margin: 0 0 var(--s4);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.field-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--s2);
+  margin-bottom: 6px;
+}
+.field-head label {
+  margin: 0;
+}
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--s3);
+  align-items: end; /* controls of one row line up even when a label wraps; tab order = reading order */
+}
+.field-grid > .check-field {
+  align-self: start;
+}
+.field-grid:empty {
+  display: none;
+}
+
+/* segmented: a recessed track with keys — C3 */
+.seg-opts {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  background: var(--ground);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-ctl);
+}
+.seg-cols-2 {
+  --cols: 2;
+}
+.seg-cols-3 {
+  --cols: 3;
+}
+.seg-cols-5 .seg-opts {
+  --cols: 6; /* 3 + 2: full rows, no orphan */
+}
+.seg-cols-5 .seg-opts > .opt {
+  grid-column: span 2;
+}
+.seg-cols-5 .seg-opts > .opt:nth-child(n + 4) {
+  grid-column: span 3;
+}
+.seg-opts label {
+  min-height: var(--tap);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: var(--r-key);
+  text-align: center;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.15;
+  cursor: pointer;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+/* 4.Y: a rig type that suits the selected species gets a dot at its top-right (+ visually hidden text) */
+.seg-opts .fit {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--chartreuse);
+  pointer-events: none;
+}
+.seg-opts .fit[hidden],
+.seg-opts .fit-txt[hidden] {
+  display: none;
+}
+.seg-opts input:checked + label .fit {
+  background: var(--ground);
+}
+/* advice under the species tiles: at most two lines, each with one action; empty → no height */
+.species-advice {
+  display: grid;
+  gap: var(--s2);
+  margin-top: var(--s2);
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+}
+.species-advice:empty {
+  display: none;
+}
+.adv-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s3);
+  margin: 0;
+}
+.adv-line span {
+  flex: 1 1 12rem;
+}
+.adv-line .btn {
+  min-height: var(--tap);
+  color: var(--text);
+  border-color: var(--edge);
+}
+.seg-opts small {
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: hover) {
+  .seg-opts input:not(:checked) + label:hover {
+    background: var(--raised);
+  }
+}
+.seg-opts input:checked + label {
+  background: var(--lit);
+  color: var(--ground);
+}
+.seg-opts input:checked + label small {
+  color: var(--ground);
+}
+
+/* tiles (presets, species, tackle chips) — C4 */
+.chip-row {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: var(--s2);
+  margin: 0 0 var(--s4);
+}
+.chip-row.presets {
+  --cols: 2;
+}
+.chip {
+  min-height: var(--tap);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 2px var(--s2);
+  background: var(--ground);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-ctl);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+@media (hover: hover) {
+  .chip:not([aria-pressed='true']):hover,
+  input:not(:checked) + .chip:hover {
+    background: var(--raised);
+  }
+}
+.chip[aria-pressed='true'],
+input:checked + .chip {
+  background: var(--lit);
+  border-color: var(--lit);
+  color: var(--ground);
+}
+/* state is never colour alone: a check glyph on the pressed tile */
+.chip[aria-pressed='true']::before,
+input:checked + .chip::before,
+input:checked + .card .card-title::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.5 6.5l3 3 6-7' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.5 6.5l3 3 6-7' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* CP7a species tiles: fish thumbnail (sprite <use>) + name; the check glyph sits in the corner */
+.sp-tile {
+  --fish-edge: #eaf2f4;
+  position: relative;
+  min-height: 80px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 4px 6px;
+}
+input:checked + .sp-tile {
+  --fish-edge: #0b1f2a;
+}
+input:checked + .sp-tile::before {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+}
+.fish-thumb {
+  display: block;
+  flex: none;
+  width: 76px;
+  max-width: 100%;
+  height: 38px;
+}
+.sp-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font: 600 var(--fs-xs) / 1.15 var(--font-body);
+  overflow-wrap: anywhere;
+}
+
+/* inputs */
+select,
+input[type='number'] {
+  width: 100%;
+  min-height: var(--tap);
+  background: var(--ground);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-ctl);
+  padding: 0 var(--s3);
+}
+
+/* stepper: one joined control — C5 */
+.stepper {
+  display: grid;
+  grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap);
+  background: var(--ground);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-ctl);
+  overflow: hidden;
+}
+.step-btn {
+  min-height: var(--tap);
+  border: none;
+  background: none;
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+.step-btn:first-child {
+  border-right: 1px solid var(--border);
+}
+.step-btn:last-child {
+  border-left: 1px solid var(--border);
+}
+@media (hover: hover) {
+  .step-btn:hover {
+    background: var(--raised);
+  }
+}
+.step-btn:focus-visible,
+.stepper input:focus-visible {
+  outline-offset: -3px;
+}
+.stepper input {
+  width: 100%;
+  min-width: 0;
+  border-width: 0;
+  border-radius: 0;
+  background: none;
+  padding: 0 2px;
+  text-align: center;
+  font: 600 1.25rem / 1 var(--font-head);
+  font-variant-numeric: tabular-nums;
+}
+
+/* slider over a ruler + big readout — C6 */
+.range-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.5rem;
+  align-items: center;
+  gap: var(--s3);
+}
+.ruler {
+  position: relative;
+  min-width: 0;
+}
+.ruler::after {
+  content: '';
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  bottom: 3px;
+  height: 6px;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--edge) 0 1px, transparent 1px calc((100% - 1px) / var(--ticks, 7)));
+}
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: var(--tap);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent) var(--pct, 50%), var(--ground) var(--pct, 50%));
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 3px solid var(--accent);
+}
+input[type='range']::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ground);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+input[type='range']::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+input[type='range']::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 3px solid var(--accent);
+}
+output {
+  font: 600 var(--fs-val) / 1 var(--font-head);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.unit {
+  font: 600 var(--fs-sm) / 1 var(--font-body);
+  color: var(--muted);
+}
+
+.check-field {
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: var(--tap);
+}
+.check-field label {
+  /* the label is the tap target, so it fills the 44 px row */
+  flex: 1 1 auto;
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.check-field input {
+  width: 22px;
+  height: 22px;
+  margin: 11px 0 0;
+  accent-color: var(--lit);
+  flex: none;
+}
+
+/* ---- Console rail (parameters) — C2 ---- */
+.viewer,
+.vw-btn,
+.rail,
+.d-params,
+.t-params,
+.checks {
+  position: relative; /* visually hidden (absolute) text stays inside its scroller, never extends the document */
+}
+.rail {
+  background: var(--panel);
+  padding: 0 var(--s4) var(--s5);
+}
+.rail-sec {
+  padding-top: var(--s2);
+  min-width: 0;
+}
+.rail-sec + .rail-sec {
+  margin-top: var(--s3);
+}
+.rail-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: 0 calc(-1 * var(--s4)) var(--s3);
+  padding: var(--s3) var(--s4) var(--s2);
+  background: var(--panel);
+}
+.rail-head h2 {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: 0;
+  font-size: var(--fs-h2);
+  letter-spacing: 0.04em;
+}
+.rail-head h2::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.btn-sm {
+  flex: none;
+  padding: 0 var(--s2);
+  font: 600 var(--fs-xs) / 1 var(--font-body);
+  color: var(--muted);
+  border-color: var(--border);
+  background: none;
+}
+.how-calc {
+  margin-top: var(--s3);
+}
+.how-calc summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.formulas {
+  padding-left: 1.2rem;
+  margin: 0.5rem 0;
+}
+.calc-dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.15rem 0.75rem;
+  margin: 0.5rem 0;
+  font-variant-numeric: tabular-nums;
+}
+.calc-dl dt {
+  color: var(--muted);
+}
+.calc-dl dd {
+  margin: 0;
+}
+
+/* ---- Viewer: toolbar above a recessed screen (data bar · note · diagram panes) — C8, C9 ---- */
+.viewer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--ground);
+}
+.vw-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 46px;
+  min-width: 0;
+}
+.vw-title {
+  display: none;
+  margin: 0;
+}
+.vw-toggle {
+  flex: none;
+  margin: 0;
+}
+.vw-toggle .seg-opts {
+  width: 200px; /* Rig | Water | Action (4.X); 174 px on phones, Rig | Action 150 px when both diagrams fit */
+  padding: 0;
+  gap: 0;
+}
+.vw-toggle .seg-opts label {
+  border-radius: 7px;
+}
+.vw-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.vw-btn {
+  width: var(--tap);
+  padding: 0;
+}
+.vw-btn-text {
+  /* visually hidden until there is room (the button keeps its aria-label) */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.vw-screen {
+  --both: 0; /* read by viewer.ts: 1 = both diagrams shown */
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-surface);
+  overflow: hidden;
+  background: var(--ground);
+}
+
+/* data bar — C10: fixed sizes from the layout, never from the numbers */
+.result-strip {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  grid-template-areas: 'lean grid';
+  align-items: center;
+  column-gap: 10px;
+  height: 64px;
+  padding: 0 var(--s3);
+  overflow: hidden;
+  contain: strict; /* a new number never re-lays-out the screen */
+  background: var(--ground);
+  font-variant-numeric: tabular-nums;
+}
+.rs-body {
+  display: contents;
+}
+.rs-dial {
+  grid-area: dial;
+  display: none;
+  overflow: visible;
+}
+.rs-lean {
+  grid-area: lean;
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: center;
+  min-width: 0;
+}
+.rs-big {
+  font: 800 2.5rem / 0.9 var(--font-head);
+}
+.rs-sub {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--fs-xs);
+  line-height: 15px;
+  white-space: nowrap;
+}
+.rs-word {
+  flex: none;
+  font-weight: 600;
+}
+.rs-sub .rs-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rs-grid {
+  grid-area: grid;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--s2);
+  min-width: 0;
+}
+.rs-item {
+  display: flex;
+  flex-direction: column-reverse; /* label above value, DOM order kept */
+  min-width: 0;
+  overflow: hidden;
+}
+.rs-val {
+  font: 600 1rem / 17px var(--font-head);
+  white-space: nowrap;
+}
+.rs-val .unit {
+  font-size: var(--fs-xs);
+}
+.rs-label {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 14px;
+  white-space: nowrap;
+}
+.lvl-ok .rs-big,
+.lvl-ok .rs-word {
+  color: var(--chartreuse);
+}
+.lvl-warn .rs-big,
+.lvl-warn .rs-word {
+  color: var(--warn);
+}
+.lvl-bad .rs-big,
+.lvl-bad .rs-word {
+  color: var(--danger);
+}
+.lvl-na .rs-big,
+.lvl-na .rs-word {
+  color: var(--muted);
+}
+
+/* lean dial — C11 */
+.rs-plumb {
+  stroke: var(--edge);
+  stroke-dasharray: 2 3;
+}
+.rs-zone,
+.rs-arc {
+  fill: none;
+  stroke-width: 5;
+}
+.rs-zone {
+  opacity: 0.35;
+}
+.rs-zone-ok,
+.rs-arc {
+  stroke: var(--chartreuse);
+}
+.rs-zone-warn,
+[data-level='warn'] .rs-arc {
+  stroke: var(--warn);
+}
+.rs-zone-bad,
+[data-level='bad'] .rs-arc {
+  stroke: var(--danger);
+}
+.rs-needle {
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transform-box: view-box;
+  transform-origin: 8px 8px;
+  transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rs-pivot {
+  fill: var(--text);
+}
+[data-needle='off'] .rs-needle,
+[data-needle='off'] .rs-arc {
+  display: none;
+}
+
+/* note — C12: always two lines tall (empty or not) */
+.result-note {
+  height: 30px;
+  margin: 0;
+  padding: 0 var(--s3);
+  overflow: hidden;
+  contain: strict;
+  font-size: var(--fs-xs);
+  line-height: 15px;
+  color: var(--muted);
+  background: var(--ground);
+  border-bottom: 1px solid var(--border);
+}
+
+/* J2: Targets row — shown only in the desktop both-fit readout column (no room elsewhere; J3's note covers it) */
+.rs-targets {
+  display: none;
+}
+/* J5: phones drop "lean, " so "limit 25°" never truncates */
+@media (max-width: 899.98px) {
+  .rs-lean-word {
+    display: none;
+  }
+}
+
+/* panes: one box (the toggle's pane) unless both fit (container query below) */
+.vw-panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+.vw-panes[data-pane='closeup'] #water-box,
+.vw-panes[data-pane='water'] #closeup-box,
+.vw-panes[data-pane='action'] #closeup-box,
+.vw-panes[data-pane='action'] #water-box,
+.vw-panes:not([data-pane='action']) #action-box {
+  display: none;
+}
+/* a diagram never drops below 312 px wide (SVG text ≥ 15 units → ≥ 13 css px); a box too small for it pans.
+   P2: a BLOCK box, so its <svg> is a block child: Chrome then makes the svg its own layout root and a patched diagram
+   re-lays-out only the svg (as a grid item, every change was laid out from #document). Centring is done with margins. */
+.diagram-box {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  contain: strict; /* sized by the layout, never by its SVG: a new diagram re-lays-out only this box */
+}
+#closeup-box {
+  background: var(--panel); /* = the close-up's own background: letterboxing is invisible */
+}
+#water-box {
+  background: var(--panel); /* J6: single pane — spare height reads as frame, not as more sky (both-fit: exact fit) */
+}
+.diagram-box svg {
+  display: block;
+  max-width: none;
+  height: auto;
+  margin: auto; /* safe centring: when it pans, overflow starts at the top-left (scrollable) */
+}
+#water-box svg {
+  margin: auto; /* J6: centred in its frame */
+}
+
+/* Action pane (4.X): canvas over its own control row; same box as the diagrams, so switching never shifts the viewer */
+#action-box {
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  background: var(--ground);
+}
+#action-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  touch-action: pan-y; /* a vertical swipe still scrolls the page on phones; horizontal drags turn the scene */
+  cursor: grab;
+  will-change: transform; /* own compositor layer: a new frame repaints only the canvas, never the page around it */
+}
+#action-canvas:active {
+  cursor: grabbing;
+}
+#action-canvas:focus-visible {
+  outline-offset: -3px;
+}
+.act-ctl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--s1) var(--s2);
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+}
+.act-btn {
+  width: var(--tap);
+  min-height: var(--tap);
+  padding: 0;
+}
+.act-btn[aria-disabled='true'] {
+  color: var(--muted);
+  border-color: var(--border);
+  cursor: default;
+}
+.act-speed {
+  margin: 0 0 0 auto;
+}
+.act-speed .seg-opts {
+  --cols: 3;
+  width: 150px;
+  padding: 0;
+  gap: 0;
+}
+.act-speed .seg-opts label {
+  border-radius: 7px;
+}
+
+/* ---- Phone (< 900 px): viewer on top (pinned when the screen is tall enough), the rail scrolls under it ---- */
+@media (max-width: 899.98px) {
+  :root {
+    /* the water view's exact 4:3 at full width (width-only, so the browser toolbar never resizes it), capped so
+       the viewer stays ≤ 50 % of a 900 px tall screen */
+    --pane-h: min(0.75 * (100vw - 34px), 296px);
+    --viewer-h: calc(152px + var(--pane-h)); /* bar 46 + gap 4 + bezel 2 + strip 64 + note 30 + pane + 6 */
+  }
+  html[data-route='designer'] main,
+  html[data-route='tackle'] main {
+    padding: 0;
+  }
+  .viewer {
+    gap: var(--s1);
+    padding: 0 var(--s4) 6px;
+    box-shadow: 0 1px 0 var(--border);
+  }
+  .vw-panes {
+    height: var(--pane-h);
+  }
+  #closeup-box svg {
+    width: max(312px, calc(0.5625 * (100vw - 34px)));
+  }
+  #water-box svg {
+    width: min(100%, var(--pane-h) * 4 / 3);
+  }
+  .vw-toggle .seg-opts {
+    width: 174px;
+  }
+}
+@media (max-width: 899.98px) and (min-height: 700px) {
+  .viewer {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+  html[data-route='designer'],
+  html[data-route='tackle'] {
+    scroll-padding-top: calc(var(--viewer-h) + 8px); /* focus never hides under the pinned viewer */
+  }
+}
+
+/* ---- Desktop (≥ 900 px): app shell for #designer and #tackle; the document never scrolls ---- */
+@media (min-width: 900px) {
+  html[data-route='designer'],
+  html[data-route='tackle'] {
+    overflow: hidden;
+  }
+  html[data-route='designer'] body,
+  html[data-route='tackle'] body {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0;
+  }
+  html[data-route='designer'] main,
+  html[data-route='tackle'] main {
+    max-width: none;
+    height: calc(100dvh - var(--appbar-h));
+    padding: var(--s3) var(--s4) var(--s4);
+  }
+  .designer,
+  .tackle {
+    height: 100%;
+  }
+  .d-shell,
+  .t-shell {
+    display: grid;
+    grid-template-columns: clamp(360px, 28vw, 400px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: var(--s4);
+    height: 100%;
+  }
+  .d-shell > .viewer,
+  .t-shell > .viewer {
+    grid-column: 2;
+    grid-row: 1;
+    gap: var(--s2);
+    height: 100%;
+    container: viewer / size;
+  }
+  /* the rail: one console surface that scrolls on its own */
+  .d-params,
+  .t-params,
+  .t-params > .rail {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--edge) transparent;
+  }
+  .d-params,
+  .t-params {
+    grid-column: 1;
+    grid-row: 1;
+    contain: strict; /* sized by the shell grid; a slider's output never re-lays-out the viewer */
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--r-surface);
+    padding: 0 var(--s4) var(--s5);
+  }
+  .t-params > .rail {
+    overflow: visible;
+    padding: 0;
+  }
+  .rail-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  .vw-title {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: baseline;
+    gap: var(--s3);
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .vw-title strong {
+    flex: none;
+    font: 800 var(--fs-val) / 1 var(--font-head);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .vw-title span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+  .vw-actions {
+    margin-left: 0;
+  }
+  .vw-share {
+    width: auto;
+    padding: 0 var(--s4);
+  }
+  .vw-share .vw-btn-text {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
+  .vw-screen {
+    flex: 1 1 auto;
+  }
+
+  /* single pane: data bar on one row (84 px), note 40 px, the pane fills the rest */
+  .result-strip {
+    grid-template-columns: 64px 10.5rem minmax(0, 1fr);
+    grid-template-areas: 'dial lean grid';
+    column-gap: var(--s4);
+    height: 84px;
+    padding: 6px var(--s4);
+  }
+  .rs-dial {
+    display: block;
+  }
+  .rs-big {
+    font-size: var(--fs-lean);
+    line-height: 0.95;
+  }
+  .rs-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 0;
+  }
+  .rs-item {
+    gap: 2px;
+    padding: 0 var(--s5) 0 var(--s4);
+    border-left: 1px solid var(--border);
+  }
+  .rs-val {
+    font-size: var(--fs-val);
+    line-height: 1.05;
+  }
+  .rs-val .unit {
+    font-size: var(--fs-sm);
+  }
+  .rs-label {
+    line-height: 16px;
+  }
+  .result-note {
+    height: 40px;
+    padding: var(--s1) var(--s4);
+    line-height: 16px;
+  }
+  /* pane height = 100cqh − 46 bar − 8 gap − 2 bezel − 84 strip − 40 note */
+  #closeup-box svg {
+    width: max(312px, min(100cqw - 2px, 0.75 * (100cqh - 180px)));
+  }
+  #water-box svg {
+    --wv-w: max(312px, min(100cqw - 2px, 1.3333 * (100cqh - 180px)));
+    width: var(--wv-w);
+    margin-top: max(0px, (100cqh - 180px - 0.75 * var(--wv-w)) / 2); /* J6: centred in a block box */
+  }
+}
+
+/* narrow single-pane viewer: the four numbers as 2 × 2 so they never clip; the title keeps only the rig name */
+@container viewer (max-width: 759.98px) {
+  .vw-title span {
+    display: none;
+  }
+  .rs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 2px;
+  }
+  .rs-item {
+    gap: 0;
+    padding: 0 var(--s2);
+  }
+  .rs-val {
+    font-size: 1.125rem;
+    line-height: 19px;
+  }
+  .rs-label {
+    line-height: 15px;
+  }
+}
+
+/* both fit: ONE scale for both diagrams — rig left, readout over the water view right (C9) */
+@container viewer (min-width: 640px) and (min-height: 520px) {
+  .vw-screen {
+    --both: 1;
+    --cw: max(312px, min(0.75 * (100cqh - 56px), (100cqw - 3px) / 2)); /* = 360 × scale */
+    grid-template-columns: var(--cw) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto auto;
+    grid-template-areas: 'left strip' 'left note' 'left targets' 'left water';
+  }
+  .rs-targets {
+    grid-area: targets;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: flex-start;
+    gap: var(--s2) 6px;
+    height: 32px; /* fixed: one row of tags (species first), never grows (no shift); 2 rows clipped the strip at 1280×720 */
+    padding: 5px var(--s4);
+    overflow: hidden;
+    contain: strict;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    font-size: var(--fs-xs);
+    line-height: 16px;
+  }
+  .rs-tg-label {
+    color: var(--muted);
+    margin-right: var(--s1);
+  }
+  .rs-tg-none {
+    color: var(--muted);
+  }
+  .rs-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    padding: 0 var(--s2);
+    border-radius: var(--r-key);
+    background: var(--raised);
+    color: var(--text);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .rs-tag-species::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--chartreuse);
+  }
+  .rs-tag-warn {
+    color: var(--warn);
+  }
+  /* the water view is always shown here, so the toggle is Rig | Action (Water maps to Rig: viewer.ts litPane) */
+  .vw-toggle .opt:has(#vw-water) {
+    display: none;
+  }
+  .vw-toggle .seg-opts {
+    --cols: 2;
+    width: 150px;
+  }
+  .vw-panes {
+    display: contents;
+  }
+  .vw-panes[data-pane='action'] #action-box {
+    grid-area: left;
+    display: grid;
+    border-right: 1px solid var(--border);
+  }
+  .vw-panes[data-pane]:not([data-pane='action']) #closeup-box {
+    grid-area: left;
+    display: block;
+    border-right: 1px solid var(--border);
+  }
+  .vw-panes[data-pane] #water-box {
+    grid-area: water;
+    display: block;
+    height: calc(var(--cw) * 0.75); /* exactly the SVG (360 × 270): no letterbox sky, and the box can stay strict */
+    overflow: hidden;
+  }
+  .vw-panes[data-pane] #closeup-box > svg,
+  .vw-panes[data-pane] #water-box > svg {
+    width: var(--cw);
+  }
+  .vw-panes[data-pane] #water-box > svg {
+    margin: 0 auto 0 0;
+  }
+  .result-strip {
+    grid-area: strip;
+    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-areas: 'dial lean' 'grid grid';
+    align-content: center;
+    row-gap: var(--s4);
+    height: auto;
+    padding: var(--s4);
+    background: var(--panel);
+  }
+  .rs-grid {
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+    row-gap: var(--s3);
+  }
+  .rs-item {
+    gap: 2px;
+    padding: 0 var(--s3);
+  }
+  .rs-val {
+    font-size: var(--fs-val);
+    line-height: 1.05;
+  }
+  .rs-label {
+    line-height: 16px;
+  }
+  .result-note {
+    grid-area: note;
+    background: var(--panel);
+  }
+}
+
+/* ≥ 1000: undo/redo show their text */
+@container viewer (min-width: 1000px) {
+  .vw-btn {
+    width: auto;
+    padding: 0 var(--s3);
+  }
+  .vw-btn-text {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
+  .vw-share {
+    padding: 0 var(--s4);
+  }
+  #share-close {
+    width: var(--tap);
+    padding: 0;
+  }
+}
+
+/* ---- Shared extras ---- */
+.lvl-text-ok {
+  color: var(--chartreuse);
+  font-weight: 600;
+}
+.lvl-text-warn {
+  color: var(--warn);
+  font-weight: 600;
+}
+.lvl-text-bad {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* ---- Tackle — C13 ---- */
+.t-col > h1 {
+  margin: var(--s4) 0 var(--s1);
+}
+.t-col > p.muted {
+  margin: 0 0 var(--s4);
+  font-size: var(--fs-sm);
+}
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: var(--tap);
+  padding: 10px var(--s3);
+  background: var(--ground);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-ctl);
+  cursor: pointer;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+@media (hover: hover) {
+  input:not(:checked) + .card:hover {
+    background: var(--raised);
+  }
+}
+input:checked + .card {
+  border-color: var(--lit);
+  box-shadow: inset 0 0 0 1px var(--lit); /* 2 px lit edge, no layout change */
+}
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 800 1.125rem / 1.15 var(--font-head);
+  text-transform: uppercase;
+}
+input:checked + .card .card-title {
+  color: var(--lit);
+}
+.card-specs {
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.card-best {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+}
+.t-rods {
+  margin-bottom: var(--s4);
+}
+.t-pickers .chip-row {
+  margin-bottom: 0;
+}
+.checks-summary {
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+}
+.physics-line {
+  margin: 0 0 0.5rem;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.checks-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--border);
+}
+.check-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 0.1rem;
+}
+.check strong {
+  display: block;
+}
+.check-detail {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.check.is-bad .check-detail,
+.check.is-warn .check-detail {
+  color: var(--text);
+}
+.checks {
+  padding-bottom: var(--s5);
+}
+
+/* tackle ≥ 1180 px: pickers | checks | viewer, each column its own surface that scrolls on its own */
+@media (min-width: 1180px) {
+  .t-shell {
+    grid-template-columns: clamp(320px, 26vw, 380px) clamp(320px, 26vw, 380px) minmax(0, 1fr);
+  }
+  .t-shell > .viewer {
+    grid-column: 3;
+  }
+  .t-params {
+    grid-column: 1 / span 2;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    gap: var(--s4);
+    overflow: hidden;
+    padding: 0;
+    background: none;
+    border-width: 0;
+    border-radius: 0;
+  }
+  .t-params > .rail {
+    min-height: 0;
+    max-height: 100%;
+    overflow-y: auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--r-surface);
+    padding: 0 var(--s4) var(--s5);
+  }
+  .t-params > .checks {
+    align-self: start;
+  }
+}
+
+/* ---- Guide — C14: tokens/type only ---- */
+.setups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+  gap: var(--s4);
+  margin-bottom: var(--s4);
+}
+.setup {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.setup-dl {
+  margin: 0 0 0.75rem;
+  flex: 1 1 auto;
+}
+.setup-dl dt {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  margin-top: 0.4rem;
+}
+.setup-dl dd {
+  margin: 0;
+}
+.setup .btn {
+  align-self: flex-start;
+}
+.bite-steps,
+.tips,
+.beer ul {
+  margin: 0;
+  padding-left: 1.3rem;
+}
+.bite-steps li,
+.tips li,
+.beer li {
+  margin-bottom: 0.35rem;
+}
+.gear-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+  min-height: calc(var(--tap) + 0.5rem);
+}
+.gear-total {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.gear-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.gear-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  gap: 0 var(--s4);
+}
+.gear-cat legend {
+  float: left;
+  width: 100%;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: var(--fs-h2);
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+}
+.gear-count {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  text-transform: none;
+  margin-left: 0.35rem;
+  font-variant-numeric: tabular-nums;
+}
+.gear-list {
+  clear: both;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.gear-list .check-field label {
+  padding: 0.35rem 0;
+  font-size: var(--fs-body);
+  font-weight: 400;
+}
+.beer-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+.beer-head h2 {
+  margin: 0;
+}
+.beer-art {
+  flex: none;
+}
+
+/* ---- Share popover (opened from the viewer toolbar) ---- */
+.share-pop {
+  width: min(26rem, calc(100vw - 32px));
+  margin: auto;
+  color: var(--text);
+  border-radius: var(--r-surface);
+  transition: opacity 140ms ease-out, transform 140ms ease-out;
+}
+@starting-style {
+  .share-pop:popover-open {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.share-pop:not([popover]) {
+  /* fallback without the popover API */
+  position: fixed;
+  inset: 0;
+  height: fit-content;
+  z-index: 20;
+}
+.share-pop::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+.share-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+.share-head h2 {
+  margin: 0;
+}
+.share-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.share-status {
+  min-height: 1.5em;
+  margin: 0.5rem 0 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.share-fallback label {
+  display: block;
+  font-weight: 600;
+  margin: 0.25rem 0;
+}
+.share-fallback input {
+  width: 100%;
+  min-height: var(--tap);
+  background: var(--ground);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-ctl);
+  padding: 0 0.6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* J4 (600, not 520: the 3-key toggle + buttons leave < 220 px below it): a narrow toolbar hides the title rather than cutting the rig name mid-word ("BOTTOM PATERI") */
+@container viewer (max-width: 600px) {
+  .vw-title {
+    display: none;
+  }
+}
+
+/* ======================================================================================================
+   CP7b — Targets section (every layout), diagram hotspots, phone-portrait sheet mode (PLAN 4.CP7 7b)
+   ====================================================================================================== */
+.sp-count {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+.sp-group {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: 0 0 var(--s2);
+  color: var(--muted);
+  font: 600 var(--fs-sm) / 1.2 var(--font-body);
+}
+.sp-group::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.sp-more {
+  margin: var(--s3) 0 0;
+  font-size: var(--fs-sm);
+}
+.rs-tag-more {
+  color: var(--muted);
+}
+/* a hotspot tap on desktop / landscape rings the control it focused (until blur) */
+.hot-focus {
+  outline: 2px solid var(--lit);
+  outline-offset: 2px;
+  border-radius: var(--r-ctl);
+}
+rect[data-hot] {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  rect[data-hot]:hover {
+    fill-opacity: 0.08;
+  }
+}
+rect[data-hot-active] {
+  fill-opacity: 0.12;
+  stroke-opacity: 1;
+}
+.actbar,
+.sheet-head {
+  display: none;
+}
+
+@media (max-width: 899.98px) and (orientation: portrait) {
+  :root {
+    --actbar-h: 60px;
+    --sheet-h: clamp(300px, 56vh, 520px);
+    --sheet-h: clamp(300px, 56dvh, 520px);
+  }
+  /* the document never scrolls: the viewer fills the screen above the action bar + tab bar */
+  html[data-route='designer'],
+  html[data-route='tackle'],
+  html[data-route='designer'] body,
+  html[data-route='tackle'] body {
+    overflow: hidden;
+  }
+  .viewer {
+    position: fixed;
+    inset: 0 0 calc(var(--actbar-h) + var(--tabbar-h) + 1px + env(safe-area-inset-bottom, 0px)) 0; /* tab bar = 56 + 1 px border */
+    z-index: 3;
+    padding: 0 16px 6px;
+    box-shadow: none;
+    container: sheetvw / size; /* not "viewer": the desktop container queries (both-fit, title) never apply here */
+  }
+  .vw-screen {
+    flex: 1 1 auto;
+    /* pane = viewer content − bar 46 − gap 4 − bezel 2 − strip 64 − note 30 */
+    --pane-h: calc(100cqh - 146px);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: 'strip' 'note' 'panes' 'targets';
+  }
+  .result-strip {
+    grid-area: strip;
+  }
+  .result-note {
+    grid-area: note;
+  }
+  .vw-panes {
+    grid-area: panes;
+    height: auto;
+  }
+  #closeup-box svg {
+    width: max(312px, min(100cqw - 2px, 0.75 * var(--pane-h)));
+  }
+  #water-box svg {
+    width: min(100cqw - 2px, 1.3333 * var(--pane-h));
+  }
+  /* F1/J2: the targets row in the water pane's spare height (tall screens only) */
+  @container sheetvw (min-height: 560px) {
+    .vw-screen:has(.vw-panes[data-pane='water']) .rs-targets {
+      grid-area: targets;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      align-content: flex-start;
+      gap: var(--s2) 6px;
+      height: 32px;
+      padding: 5px var(--s3);
+      overflow: hidden;
+      contain: strict;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      font-size: var(--fs-xs);
+      line-height: 16px;
+    }
+    .rs-tg-label,
+    .rs-tg-none {
+      color: var(--muted);
+    }
+    .rs-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 22px;
+      padding: 0 var(--s2);
+      border-radius: var(--r-key);
+      background: var(--raised);
+      color: var(--text);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .rs-tag-species::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--chartreuse);
+    }
+    .rs-tag-warn {
+      color: var(--warn);
+    }
+    .rs-tag-more {
+      color: var(--muted);
+    }
+  }
+
+  /* action bar: one key per parameter group, fixed above the tab bar */
+  .actbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--tabbar-h) + 1px + env(safe-area-inset-bottom, 0px));
+    z-index: 10;
+    display: flex;
+    height: var(--actbar-h);
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+  }
+  .act-key {
+    flex: 1 1 0;
+    min-width: 0;
+    height: var(--actbar-h);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 0 2px;
+    background: none;
+    border: none;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .act-key + .act-key {
+    box-shadow: inset 1px 0 0 var(--border);
+  }
+  .act-key:focus-visible {
+    outline-offset: -3px;
+  }
+  .ak-label {
+    color: var(--muted);
+    font: 600 var(--fs-xs) / 1.1 var(--font-body);
+  }
+  .ak-val {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--text);
+    font: 600 1rem / 1.2 var(--font-head);
+    min-height: 1.2em; /* the value lands with the controller (~1 frame): the key never re-lays-out */
+  }
+  .ak-label .check-icon {
+    width: 16px;
+    height: 16px;
+    margin-right: 3px;
+    vertical-align: -3px;
+  }
+  .act-key[data-level='ok'] .ak-val {
+    color: var(--chartreuse);
+  }
+  .act-key[data-level='warn'] .ak-val {
+    color: var(--warn);
+  }
+  .act-key[data-level='bad'] .ak-val {
+    color: var(--danger);
+  }
+
+  /* the sheet IS the rail: fixed at the bottom, off-screen until html[data-sheet] */
+  #param-sheet {
+    position: fixed;
+    inset: auto 0 0 0;
+    height: var(--sheet-h);
+    z-index: 20;
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-top: 96px; /* final step 4: a control scrolled into view never sits under the sticky .sheet-head (88 px) */
+    background: var(--panel);
+    border: none;
+    border-top: 1px solid var(--border);
+    border-radius: 16px 16px 0 0;
+    padding: 0 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -1px 0 var(--border);
+    transform: translateY(100%);
+    visibility: hidden;
+    transition:
+      transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s 200ms;
+  }
+  html[data-sheet] #param-sheet {
+    transform: none;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .t-params > .rail {
+    padding: 0;
+    background: none;
+  }
+  .t-col > h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .t-col > p.muted {
+    display: none;
+  }
+  /* section headings still label the dialog, but the switcher names the group: visually hidden */
+  #param-sheet .rail-head h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  #param-sheet .rail-head:not(:has(> :not(h2))) {
+    height: 0;
+    margin: 0;
+    padding: 0;
+  }
+  #param-sheet .rail-head {
+    justify-content: flex-end;
+    padding-top: 0;
+  }
+  #param-sheet .rail-sec {
+    padding-top: 0;
+  }
+  #param-sheet .sp-count {
+    margin-right: auto;
+  }
+  html[data-sheet='setup'] [data-sheet-sec]:not([data-sheet-sec='setup']),
+  html[data-sheet='conditions'] [data-sheet-sec]:not([data-sheet-sec='conditions']),
+  html[data-sheet='targets'] [data-sheet-sec]:not([data-sheet-sec='targets']),
+  html[data-sheet='rig'] [data-sheet-sec]:not([data-sheet-sec='rig']),
+  html[data-sheet='rod'] [data-sheet-sec]:not([data-sheet-sec='rod']),
+  html[data-sheet='reel'] [data-sheet-sec]:not([data-sheet-sec='reel']),
+  html[data-sheet='line'] [data-sheet-sec]:not([data-sheet-sec='line']),
+  html[data-sheet='leader'] [data-sheet-sec]:not([data-sheet-sec='leader']),
+  html[data-sheet='checks'] [data-sheet-sec]:not([data-sheet-sec='checks']) {
+    display: none;
+  }
+  .sheet-head {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    margin: 0 -16px var(--s2);
+    padding: 8px 16px 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  .sheet-grip {
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: 0 auto 10px;
+    border-radius: 2px;
+    background: var(--edge);
+  }
+  .sheet-row {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+  }
+  .sheet-tabs {
+    flex: 1 1 auto;
+    min-width: 0;
+    --cols: 4;
+  }
+  .tackle .sheet-tabs {
+    --cols: 5;
+  }
+  .sheet-tabs button {
+    min-width: 0;
+    min-height: var(--tap);
+    padding: 0 2px;
+    border: none;
+    border-radius: var(--r-key);
+    background: none;
+    color: var(--text);
+    font: 600 var(--fs-xs) / 1.1 var(--font-body);
+    cursor: pointer;
+  }
+  .sheet-tabs button[aria-pressed='true'] {
+    background: var(--lit);
+    color: var(--ground);
+  }
+  #sheet-done {
+    flex: none;
+  }
+
+  /* open: the viewer shrinks to the area above the sheet; the drawing keeps its closed scale and pans */
+  html[data-sheet] .viewer {
+    bottom: var(--sheet-h);
+  }
+  html[data-sheet] .vw-screen {
+    --pane-h: var(--frozen-h, calc(100cqh - 146px));
+  }
+  html[data-sheet] #result-note,
+  html[data-sheet] .rs-targets {
+    display: none;
+  }
+}
+@media (max-width: 899.98px) and (orientation: portrait) and (prefers-reduced-motion: reduce) {
+  #param-sheet,
+  html[data-sheet] #param-sheet {
+    transition: none !important; /* no slide, and no delayed hide either */
+  }
+}
+
+/* ---- CP7c Fish tab: glossary list ---- */
+.fish-intro {
+  margin: 0 0 var(--s4);
+}
+.fish-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s3) var(--s4);
+  margin-bottom: var(--s2);
+}
+.fish-search {
+  flex: 1 1 240px;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+.fish-search label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+.fish-search input {
+  min-height: var(--tap);
+  padding: 0 var(--s3);
+  background: var(--ground);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-ctl);
+}
+.fish-search input::placeholder {
+  color: var(--muted);
+}
+.fish-filter {
+  flex: 1 1 280px;
+  max-width: 420px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.fish-filter .seg-opts {
+  --cols: 4;
+}
+.fish-count {
+  margin: 0;
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.fish-g-title {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: var(--s5) 0 var(--s3);
+  font: 600 var(--fs-sm) / 1.2 var(--font-body);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.fish-g-title::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--border);
+}
+.fish-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--s3);
+}
+.fish-card {
+  --fish-edge: #eaf2f4;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 92px;
+  padding: var(--s2) var(--s3);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-surface);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out;
+}
+.fish-card .fc-pic {
+  flex: none;
+  width: 110px;
+  height: 55px;
+}
+.fc-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+.fc-name {
+  font: 800 18px / 1.05 var(--font-head);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.fc-en {
+  font-size: var(--fs-sm);
+  line-height: 1.25;
+}
+.fc-sci {
+  font-size: var(--fs-sm);
+  line-height: 1.25;
+  color: var(--muted);
+}
+.fc-typ {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+@media (hover: hover) {
+  .fish-card:hover {
+    background: var(--raised);
+    border-color: var(--edge);
+  }
+}
+.fish-empty {
+  margin: var(--s5) 0;
+  color: var(--muted);
+}
+
+/* ---- CP7c Fish tab: detail ---- */
+.fd-top {
+  margin: 0 0 var(--s3);
+}
+/* phones: one column; the title block (first in the DOM, no tab stop) sits under the size line */
+.fish-detail {
+  display: flex;
+  flex-direction: column;
+}
+.fd-grid,
+.fd-side,
+.fd-main {
+  display: contents;
+}
+.tank {
+  order: 1;
+}
+.fd-size {
+  order: 2;
+}
+.fd-head {
+  order: 3;
+}
+.fd-facts {
+  order: 4;
+}
+.fd-tags {
+  order: 5;
+}
+.fd-cta {
+  order: 6;
+}
+.fd-body {
+  order: 7;
+}
+.fd-size {
+  margin-top: var(--s2);
+}
+.fd-size-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.fd-bar {
+  position: relative;
+  height: 8px;
+  margin-top: var(--s1);
+  border-radius: 4px;
+  background: var(--border);
+}
+.fd-bar i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 4px;
+  border-radius: 4px;
+  background: var(--lit);
+}
+.fd-head {
+  margin-top: var(--s3);
+}
+.fd-head h1 {
+  font-size: 2rem;
+  margin: 0;
+}
+.fd-sub {
+  margin: var(--s1) 0 0;
+  color: var(--muted);
+}
+.fd-names {
+  margin-top: var(--s2);
+  font-size: var(--fs-sm);
+}
+.fd-names-h {
+  color: var(--muted);
+  font-weight: 600;
+}
+.fd-names ul {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fd-names li {
+  display: inline;
+}
+.fd-names li + li::before {
+  content: ' · ';
+  color: var(--muted);
+}
+.fn-rg {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+}
+.fn-unc {
+  color: var(--muted);
+  font-style: italic;
+  margin-right: 0.15em;
+}
+.fd-names-note {
+  display: block;
+  margin-top: var(--s1);
+  color: var(--muted);
+}
+.fd-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+  margin: var(--s3) 0 0;
+}
+.fd-facts > div {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  padding: var(--s2) var(--s3);
+  min-width: 0;
+}
+.fd-facts dt {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.fd-facts dd {
+  margin: 2px 0 0;
+  font: 600 1.125rem / 1.15 var(--font-head);
+}
+.fd-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: var(--s3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.fd-tags li {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--raised);
+  color: var(--warn);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.fd-cta {
+  width: 100%;
+  min-height: 48px;
+  margin-top: var(--s3);
+  font-size: var(--fs-body);
+}
+.fd-sec h2 {
+  font-size: 1.25rem;
+  letter-spacing: 0.04em;
+  margin: var(--s5) 0 var(--s1);
+}
+.fd-sec p {
+  margin: 0 0 var(--s2);
+  line-height: 1.5;
+  max-width: 70ch;
+}
+.fd-src {
+  margin: 0;
+  padding-left: 1.2rem;
+  line-height: 1.6;
+}
+.fd-src a {
+  overflow-wrap: anywhere;
+}
+.fd-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-top: var(--s5);
+}
+@media (min-width: 900px) {
+  .fish-detail {
+    display: grid;
+    grid-template-columns: minmax(360px, 5fr) 7fr;
+    column-gap: var(--s6);
+    align-items: start;
+  }
+  .fd-top {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .fd-side {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1;
+    grid-row: 2 / span 2;
+    position: sticky;
+    top: calc(var(--appbar-h) + var(--s4));
+  }
+  .fd-head {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 0;
+  }
+  .fd-body {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .fd-head h1 {
+    font-size: 2.5rem;
+  }
+  .fd-body .fd-sec:first-child h2 {
+    margin-top: var(--s4);
+  }
+}
+
+/* ---- CP7c swim tank: CSS keyframes, transform only (no rAF, no paint per frame) ---- */
+.tank {
+  --swim: 10s;
+  --beat: 0.32s;
+  --fw: min(60cqw, 320px);
+  position: relative;
+  container-type: inline-size;
+  height: clamp(180px, 30vh, 320px);
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-surface);
+  background: linear-gradient(#123a4b, #0e2c38);
+  isolation: isolate;
+}
+.tank[data-swim='reef'] {
+  --swim: 16s;
+  --beat: 0.6s;
+}
+.tank[data-swim='small'] {
+  --swim: 8s;
+  --beat: 0.4s;
+}
+.tk-scene,
+.tk-scene > * {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* particle layers: one tile taller than the tank, moved up by exactly one tile → seamless loop */
+.tk-dots-1 {
+  bottom: -41px;
+  background: radial-gradient(circle at 20% 30%, rgb(255 255 255 / 0.1) 0 1px, transparent 2px) 0 0 / 37px 41px;
+  animation: tk-drift 9s linear infinite;
+}
+.tk-dots-2 {
+  bottom: -47px;
+  background: radial-gradient(circle at 70% 60%, rgb(255 255 255 / 0.07) 0 1.5px, transparent 2.5px) 0 0 / 53px 47px;
+  animation: tk-drift2 14s linear infinite;
+}
+@keyframes tk-drift {
+  to {
+    transform: translateY(-41px);
+  }
+}
+@keyframes tk-drift2 {
+  to {
+    transform: translateY(-47px);
+  }
+}
+.tank .tk-sand {
+  top: auto;
+  height: 14%;
+  background: linear-gradient(#3a4a3e, #2c3a31);
+  border-top: 1px solid #4a5c4c;
+}
+.tank .tk-reef {
+  top: auto;
+  bottom: 8%;
+  border-radius: 50% 50% 0 0;
+  background: #24433c;
+}
+.tank .tk-reef-1 {
+  left: 6%;
+  right: auto;
+  width: 24%;
+  height: 18%;
+}
+.tank .tk-reef-2 {
+  left: auto;
+  right: 10%;
+  width: 16%;
+  height: 12%;
+  background: #2b4d44;
+}
+.tank .tk-surface {
+  bottom: auto;
+  height: 12%;
+  border-bottom: 2px solid rgb(184 226 238 / 0.45);
+  background: linear-gradient(rgb(184 226 238 / 0.14), transparent);
+}
+.swimmer {
+  --fish-edge: #eaf2f4;
+  position: absolute;
+  left: calc(50% - var(--fw) / 2);
+  top: calc(50% - var(--fw) / 4);
+  width: var(--fw);
+  height: calc(var(--fw) / 2);
+  animation: tk-swim var(--swim) linear infinite;
+}
+.tank[data-zone='bottom'] .swimmer {
+  top: calc(46% - var(--fw) / 4);
+}
+.bob {
+  width: 100%;
+  height: 100%;
+  animation: tk-bob 3.2s ease-in-out infinite alternate;
+}
+.bob svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.swimmer .f-tail {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: tk-beat var(--beat) ease-in-out infinite alternate;
+}
+.swimmer .f-pec {
+  transform-box: fill-box;
+  transform-origin: 0 30%;
+  animation: tk-pec calc(var(--beat) * 2) ease-in-out infinite alternate;
+}
+/* starts centred facing left; out to the left end, turn (6 % of the cycle), across, turn, back to the centre */
+@keyframes tk-swim {
+  0% {
+    transform: translateX(0) scaleX(1);
+  }
+  22% {
+    transform: translateX(calc(var(--fw) / 2 + 8px - 50cqw)) scaleX(1);
+  }
+  28% {
+    transform: translateX(calc(var(--fw) / 2 + 8px - 50cqw)) scaleX(-1);
+  }
+  72% {
+    transform: translateX(calc(50cqw - var(--fw) / 2 - 8px)) scaleX(-1);
+  }
+  78% {
+    transform: translateX(calc(50cqw - var(--fw) / 2 - 8px)) scaleX(1);
+  }
+  100% {
+    transform: translateX(0) scaleX(1);
+  }
+}
+@keyframes tk-beat {
+  from {
+    transform: scaleX(1) skewY(5deg);
+  }
+  to {
+    transform: scaleX(0.72) skewY(-5deg);
+  }
+}
+@keyframes tk-pec {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(12deg);
+  }
+}
+@keyframes tk-bob {
+  from {
+    transform: translateY(-3px);
+  }
+  to {
+    transform: translateY(3px);
+  }
+}
+.tank.is-paused,
+.tank.is-paused * {
+  animation-play-state: paused;
+}
+.tank .tank-play {
+  border-color: var(--muted); /* X6: --edge is < 3:1 on the tank water and sand */
+  position: absolute;
+  right: var(--s2);
+  bottom: var(--s2);
+  width: auto;
+  padding: 0 var(--s3);
+  z-index: 1;
+}
+/* reduced motion: the tank starts paused (fish centred); an explicit Play lifts the global kill switch for the tank only */
+@media (prefers-reduced-motion: reduce) {
+  .tank.is-forced .tk-dots-1 {
+    animation-duration: 9s !important;
+  }
+  .tank.is-forced .tk-dots-2 {
+    animation-duration: 14s !important;
+  }
+  .tank.is-forced .swimmer {
+    animation-duration: var(--swim) !important;
+  }
+  .tank.is-forced .bob {
+    animation-duration: 3.2s !important;
+  }
+  .tank.is-forced .f-tail {
+    animation-duration: var(--beat) !important;
+  }
+  .tank.is-forced .f-pec {
+    animation-duration: calc(var(--beat) * 2) !important;
+  }
+  .tank.is-forced .tk-dots-1,
+  .tank.is-forced .tk-dots-2,
+  .tank.is-forced .swimmer,
+  .tank.is-forced .bob,
+  .tank.is-forced .f-tail,
+  .tank.is-forced .f-pec {
+    animation-iteration-count: infinite !important;
+  }
+}
