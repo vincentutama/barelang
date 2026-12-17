@@ -28,5 +28,10 @@ const info: SpeciesInfo = {
     W('Siganus_canaliculatus', 'Siganus canaliculatus'),
     { label: 'IPB repository: dingkis study, Pulau Abang (Batam)', url: 'https://repository.ipb.ac.id/handle/123456789/55443?show=full' },
   ],
+  // CP10: the two other rabbitfishes from the user's Barelang glossary
+  lookalikes: [
+    { id: 'baronang-totol', name: 'Baronang totol (golden rabbitfish)', tell: 'Orange spots instead of pale ones, and one big bright yellow spot below the rear of the dorsal fin. Some anglers call it dingkis too.' },
+    { id: 'lebam', name: 'Lebam (streaked spinefoot)', tell: 'White spots on the upper body only, wavy pale lines lower down, yellow cheeks and a blackish tail.' },
+  ],
 };
 export default info;

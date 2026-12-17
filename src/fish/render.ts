@@ -5,6 +5,7 @@ import type { Species } from '../types';
 import type { CephParams, FishParams, TailKind } from './params';
 import { cubic, dedupe, EDGE, f1, INK, interp, isThumbQ, op, P, type PartIds, type Parts, type Pt, rng, spriteOf, svgOf } from './geom';
 import { cephParts } from './render-ceph';
+import { withArt } from '../data/species-art';
 
 export { fishUse } from './use';
 
@@ -278,7 +279,8 @@ export function cephSvg(p: CephParams, o: { idPrefix: string; label: string; see
  *  clipPaths at the ROOT, one <symbol id="fish-{id}"> each. Rays are added by the Fish view (render-ray.ts, fish chunk). */
 export function fishSprite(list: readonly Species[], spriteId = 'fish-sprite'): string {
   const entries: { id: string; parts: (ids: PartIds) => Parts }[] = [];
-  for (const sp of list) {
+  for (const entry of list) {
+    const sp = withArt(entry); // CP10: target params come from species-art.ts (this chunk), not the entry's species.ts
     const fp = sp.fish;
     const art = sp.art;
     if (fp) entries.push({ id: sp.id, parts: (ids) => fishParts(fp, ids, sp.id, true) });

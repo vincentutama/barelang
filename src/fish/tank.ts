@@ -2,6 +2,7 @@
 // pause logic (button, IntersectionObserver < 10 % visible, document.hidden, reduced motion starts paused).
 import type { Species } from '../types';
 import { displayName } from '../data/species';
+import { withArt } from '../data/species-art';
 import { cephSvg, fishSvg } from './render';
 import type { raySvg } from './render-ray';
 
@@ -12,13 +13,15 @@ export type RayDraw = typeof raySvg;
  *  ripple, a jet now and then), cuttle (hover + skirt ripple). */
 export type TankKind = 'fish' | 'shark' | 'ray' | 'squid' | 'cuttle';
 
-export function tankKind(sp: Species): TankKind {
+export function tankKind(entry: Species): TankKind {
+  const sp = withArt(entry);
   if (sp.art) return sp.art.k;
   return sp.kind === 'shark' ? 'shark' : 'fish';
 }
 
 /** The tank drawing for any entry: side-view fish / shark, top-view ray, side-view squid / cuttlefish. */
-function drawing(sp: Species, label: string, ray?: RayDraw): string {
+function drawing(entry: Species, label: string, ray?: RayDraw): string {
+  const sp = withArt(entry);
   const o = { idPrefix: 'tk', label, seed: sp.id };
   if (sp.fish) return fishSvg(sp.fish, o);
   const a = sp.art!;

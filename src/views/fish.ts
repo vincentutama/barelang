@@ -130,7 +130,7 @@ function listHtml(): string {
   ).join('');
   return `<section class="view fish-list" aria-labelledby="fish-list-title">
   <h1 id="fish-list-title">Fish of Barelang</h1>
-  <p class="muted fish-intro">40 species around Batam, Rempang and Galang: what they look like, how they live and how to catch them. Rays and sharks are here to know and release.</p>
+  <p class="muted fish-intro">${SPECIES_GROUPS.reduce((n, g) => n + g.ids.length, 0)} species around Batam, Rempang and Galang: what they look like, how they live and how to catch them. Rays and sharks are here to know and release.</p>
   <div class="fish-controls">
     <div class="fish-search"><label for="fish-q">Search</label><input type="search" id="fish-q" autocomplete="off" spellcheck="false" placeholder="Name, English or scientific" value="${esc(query)}"></div>
     <fieldset class="fish-filter"><legend class="vh">Group</legend><div class="seg-opts">${opts}</div></fieldset>

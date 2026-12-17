@@ -119,6 +119,18 @@ export const PHOTOS: Readonly<Record<string, Photo | null>> = {
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Lutjanus_russellii_332264993.jpg",
     source: "Wikimedia Commons"
   },
+  mentimun: {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Lutjanus_monostigma.jpg/960px-Lutjanus_monostigma.jpg",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Lutjanus_monostigma.jpg/250px-Lutjanus_monostigma.jpg",
+    w: 960,
+    h: 768,
+    alt: "One-spot snapper, live fish, side view: pale body, yellow fins and a dark spot under the soft dorsal fin",
+    author: "Rob",
+    licence: "CC BY 2.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/2.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Lutjanus_monostigma.jpg",
+    source: "Wikimedia Commons"
+  },
   gerut: {
     src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/PomadasKaakanffish.asia_%281%29.jpg/960px-PomadasKaakanffish.asia_%281%29.jpg",
     thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/PomadasKaakanffish.asia_%281%29.jpg/250px-PomadasKaakanffish.asia_%281%29.jpg",
@@ -168,6 +180,42 @@ export const PHOTOS: Readonly<Record<string, Photo | null>> = {
     source: "Wikimedia Commons",
     note: "aquarium"
   },
+  kurau: {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Eleutheronema_tetradactylum%28Shaw%2C_1804%29.jpg/500px-Eleutheronema_tetradactylum%28Shaw%2C_1804%29.jpg",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Eleutheronema_tetradactylum%28Shaw%2C_1804%29.jpg/250px-Eleutheronema_tetradactylum%28Shaw%2C_1804%29.jpg",
+    w: 500,
+    h: 375,
+    alt: "Fourfinger threadfin, fresh specimen, side view: silver body, two dorsal fins and the free pectoral filaments under the head",
+    author: "BEDO (Thailand)",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Eleutheronema_tetradactylum(Shaw,_1804).jpg",
+    source: "Wikimedia Commons"
+  },
+  buna: {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Platax_batavianus_RLS.jpg/960px-Platax_batavianus_RLS.jpg",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Platax_batavianus_RLS.jpg/250px-Platax_batavianus_RLS.jpg",
+    w: 960,
+    h: 638,
+    alt: "Humpback batfish, adult on a reef, side view: tall silvery body with a dark bar through the eye",
+    author: "Rick Stuart-Smith / Reef Life Survey.",
+    licence: "CC BY 3.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/3.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Platax_batavianus_RLS.jpg",
+    source: "Wikimedia Commons"
+  },
+  ketarap: {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Bluebarred_parrotfish_%28Scarus_ghobban%29.jpg/960px-Bluebarred_parrotfish_%28Scarus_ghobban%29.jpg",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Bluebarred_parrotfish_%28Scarus_ghobban%29.jpg/250px-Bluebarred_parrotfish_%28Scarus_ghobban%29.jpg",
+    w: 960,
+    h: 720,
+    alt: "Blue-barred parrotfish, live fish, side view: yellow-orange scales edged with blue and a beak-like mouth",
+    author: "Rickard Zerpe",
+    licence: "CC BY 2.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/2.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Bluebarred_parrotfish_(Scarus_ghobban).jpg",
+    source: "Wikimedia Commons"
+  },
   kerisi: {
     src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Nemipterus_japonicus_Pakistan.png/500px-Nemipterus_japonicus_Pakistan.png",
     thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Nemipterus_japonicus_Pakistan.png/250px-Nemipterus_japonicus_Pakistan.png",
@@ -216,6 +264,18 @@ export const PHOTOS: Readonly<Record<string, Photo | null>> = {
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Lutjanus_lutjanus_332265268.jpg",
     source: "Wikimedia Commons"
   },
+  'biji-nangka': {
+    src: "https://inaturalist-open-data.s3.amazonaws.com/photos/596513316/medium.jpg",
+    thumb: "https://inaturalist-open-data.s3.amazonaws.com/photos/596513316/small.jpg",
+    w: 500,
+    h: 282,
+    alt: "Sulphur goatfish, live fish on sand, side view: two orange stripes along the body and no bars on the tail",
+    author: "Nicola Crockford",
+    licence: "CC BY 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/4.0",
+    sourceUrl: "https://www.inaturalist.org/observations/329113634",
+    source: "iNaturalist"
+  },
   selar: {
     src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Selaro_leptole_100812-6052_tdp.jpg/960px-Selaro_leptole_100812-6052_tdp.jpg",
     thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Selaro_leptole_100812-6052_tdp.jpg/250px-Selaro_leptole_100812-6052_tdp.jpg",
@@ -226,6 +286,18 @@ export const PHOTOS: Readonly<Record<string, Photo | null>> = {
     licence: "CC BY-SA 3.0",
     licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Selaro_leptole_100812-6052_tdp.jpg",
+    source: "Wikimedia Commons"
+  },
+  mentimah: {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Alepes_kleinii_Pakistan.png/500px-Alepes_kleinii_Pakistan.png",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Alepes_kleinii_Pakistan.png/250px-Alepes_kleinii_Pakistan.png",
+    w: 500,
+    h: 297,
+    alt: "Razorbelly scad, fresh specimen beside a tape measure, side view: dark bands, a black spot on the gill cover and a yellowish tail",
+    author: "Hamid Badar Osmany",
+    licence: "CC BY 3.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/3.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Alepes_kleinii_Pakistan.png",
     source: "Wikimedia Commons"
   },
   kembung: {
@@ -252,6 +324,30 @@ export const PHOTOS: Readonly<Record<string, Photo | null>> = {
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Siganus_canaliculatus,_Kampuan.jpg",
     source: "Wikimedia Commons"
   },
+  'baronang-totol': {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Siganus_guttatus_Golden_Rabbitfish.jpg/960px-Siganus_guttatus_Golden_Rabbitfish.jpg",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Siganus_guttatus_Golden_Rabbitfish.jpg/250px-Siganus_guttatus_Golden_Rabbitfish.jpg",
+    w: 960,
+    h: 720,
+    alt: "Golden rabbitfish, live fish, side view: dense orange spots and a bright yellow spot below the rear of the dorsal fin",
+    author: "Elias Levy",
+    licence: "CC BY 2.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/2.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Siganus_guttatus_Golden_Rabbitfish.jpg",
+    source: "Wikimedia Commons"
+  },
+  lebam: {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Java_rabbitfish_%28Siganus_javus%29_%2832673145377%29.jpg/960px-Java_rabbitfish_%28Siganus_javus%29_%2832673145377%29.jpg",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Java_rabbitfish_%28Siganus_javus%29_%2832673145377%29.jpg/250px-Java_rabbitfish_%28Siganus_javus%29_%2832673145377%29.jpg",
+    w: 960,
+    h: 720,
+    alt: "Streaked spinefoot, live fish, side view: small white spots on the upper body and wavy pale lines on the flanks",
+    author: "Rickard Zerpe",
+    licence: "CC BY 2.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/2.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Java_rabbitfish_(Siganus_javus)_(32673145377).jpg",
+    source: "Wikimedia Commons"
+  },
   bulus: {
     src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Sillago_sihama_Thailand.jpg/500px-Sillago_sihama_Thailand.jpg",
     thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Sillago_sihama_Thailand.jpg/250px-Sillago_sihama_Thailand.jpg",
@@ -263,6 +359,55 @@ export const PHOTOS: Readonly<Record<string, Photo | null>> = {
     licenceUrl: "https://creativecommons.org/licenses/by/3.0",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Sillago_sihama_Thailand.jpg",
     source: "Wikimedia Commons"
+  },
+  kapasan: {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Gerres_filamentosus_%28Cuvier%2C_1829%29.jpg/500px-Gerres_filamentosus_%28Cuvier%2C_1829%29.jpg",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Gerres_filamentosus_%28Cuvier%2C_1829%29.jpg/250px-Gerres_filamentosus_%28Cuvier%2C_1829%29.jpg",
+    w: 500,
+    h: 333,
+    alt: "Whipfin silver-biddy, fresh specimen, side view: deep silver body and the long filament on the dorsal fin",
+    author: "BEDO (Thailand)",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Gerres_filamentosus_(Cuvier,_1829).jpg",
+    source: "Wikimedia Commons"
+  },
+  mengkerong: {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Pelates_quadrilineatus_92578358.jpg/960px-Pelates_quadrilineatus_92578358.jpg",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Pelates_quadrilineatus_92578358.jpg/250px-Pelates_quadrilineatus_92578358.jpg",
+    w: 960,
+    h: 576,
+    alt: "Fourlined terapon, fresh fish, side view: silver body with dark lengthwise lines",
+    author: "葉子",
+    licence: "CC0",
+    licenceUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Pelates_quadrilineatus_92578358.jpg",
+    source: "Wikimedia Commons"
+  },
+  kerosok: {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Monacanthus_chinensis.jpg/960px-Monacanthus_chinensis.jpg",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Monacanthus_chinensis.jpg/250px-Monacanthus_chinensis.jpg",
+    w: 960,
+    h: 720,
+    alt: "Fan-bellied leatherjacket, live fish, side view: mottled brown body with the belly flap spread like a fan",
+    author: "Richard Ling",
+    licence: "CC BY-SA 2.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/2.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Monacanthus_chinensis.jpg",
+    source: "Wikimedia Commons"
+  },
+  kitang: {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Scatophagus_argus.jpg/960px-Scatophagus_argus.jpg",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Scatophagus_argus.jpg/250px-Scatophagus_argus.jpg",
+    w: 960,
+    h: 640,
+    alt: "Spotted scat, live fish, side view: deep, flat silvery body covered in round black spots",
+    author: "Fokko Toelstede, Wikipedia-User „Nyks“",
+    licence: "CC BY-SA 3.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Scatophagus_argus.jpg",
+    source: "Wikimedia Commons",
+    note: "aquarium"
   },
   talang: {
     src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Scomberoides_commersonnianus.jpg/500px-Scomberoides_commersonnianus.jpg",
@@ -360,6 +505,19 @@ export const PHOTOS: Readonly<Record<string, Photo | null>> = {
     licenceUrl: "https://creativecommons.org/licenses/by/2.0",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Pickhandle_barracuda_(Sphyraena_jello).jpg",
     source: "Wikimedia Commons"
+  },
+  todak: {
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Tylosurus_crocodilus_%28Balo%29_01.jpg/960px-Tylosurus_crocodilus_%28Balo%29_01.jpg",
+    thumb: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Tylosurus_crocodilus_%28Balo%29_01.jpg/250px-Tylosurus_crocodilus_%28Balo%29_01.jpg",
+    w: 960,
+    h: 294,
+    alt: "Hound needlefish, two fresh fish on a mat, side view: long beak-like jaws and a deeply notched tail",
+    author: "SJasminum",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Tylosurus_crocodilus_(Balo)_01.jpg",
+    source: "Wikimedia Commons",
+    note: "fresh catch"
   },
   cobia: {
     src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Rachycentron_canadum_%28S1015%29_%2815514961229%29.jpg/960px-Rachycentron_canadum_%28S1015%29_%2815514961229%29.jpg",

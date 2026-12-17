@@ -16,23 +16,23 @@ const OLD_IDS = ['kerapu', 'kakap-merah', 'jenahak', 'gerut', 'kaci', 'talang', 
 const ALL = [...SPECIES, ...RELEASE_SPECIES];
 
 describe('species table (SPECIES.md A + CP9-B)', () => {
-  it('the original 12 slots come first (3 renamed in place); 31 + 9 = 40 unique kebab-case ids', () => {
+  it('the original 12 slots come first (3 renamed in place); 44 + 9 = 53 (CP10: +13 glossary fish) unique kebab-case ids', () => {
     expect(SPECIES_IDS.slice(0, 12)).toEqual(FIRST_12);
-    expect(SPECIES_IDS.length).toBe(31);
+    expect(SPECIES_IDS.length).toBe(44);
     expect(RELEASE_SPECIES.length).toBe(9);
-    expect(new Set(ALL.map((s) => s.id)).size).toBe(40);
+    expect(new Set(ALL.map((s) => s.id)).size).toBe(53);
     for (const s of ALL) expect(s.id).toMatch(/^[a-z]+(-[a-z]+)*$/);
   });
 
-  it('CP9d: 31 designer targets (28 fish + the 3 cephalopods on the egi rig), 9 release', () => {
-    expect(TARGET_IDS.length).toBe(31);
+  it('CP9d: 44 designer targets (41 fish + the 3 cephalopods on the egi rig), 9 release', () => {
+    expect(TARGET_IDS.length).toBe(44);
     expect(SPECIES.filter((s) => !s.target)).toEqual([]);
     expect(SPECIES.filter((s) => s.kind === 'cephalopod').map((s) => s.id)).toEqual(['pencil-squid', 'bigfin-reef-squid', 'cuttlefish']);
     for (const s of SPECIES.filter((x) => x.kind === 'cephalopod')) expect(s.rigs, s.id).toEqual(['egi']);
     for (const s of SPECIES.filter((x) => x.kind !== 'cephalopod')) expect(s.kind, s.id).toBe('fish');
     expect(PICKER_GROUPS.map((g) => g.id)).toEqual(['reef', 'small', 'pelagic', 'squid']);
     expect(PICKER_GROUPS.find((g) => g.id === 'squid')!.ids).toEqual(['pencil-squid', 'bigfin-reef-squid', 'cuttlefish']);
-    expect(PICKER_GROUPS.flatMap((g) => g.ids)).toHaveLength(31);
+    expect(PICKER_GROUPS.flatMap((g) => g.ids)).toHaveLength(44);
     for (const s of RELEASE_SPECIES) expect(TARGET_IDS, s.id).not.toContain(s.id);
   });
 
@@ -101,9 +101,9 @@ describe('species table (SPECIES.md A + CP9-B)', () => {
       expect(SPECIES_INFO[id]!.lookalikes?.length ?? 0, id).toBeGreaterThanOrEqual(2);
   });
 
-  it('displayName unique for all 40; the two "Sotong" put the English name first', () => {
+  it('displayName unique for all 53; the two "Sotong" put the English name first', () => {
     const names = ALL.map(displayName);
-    expect(new Set(names).size).toBe(40);
+    expect(new Set(names).size).toBe(53);
     expect(displayName(SPECIES.find((s) => s.id === 'bigfin-reef-squid')!)).toBe('Bigfin reef squid · Sotong');
     expect(displayName(SPECIES.find((s) => s.id === 'cuttlefish')!)).toBe('Cuttlefish · Sotong');
     expect(displayName(SPECIES.find((s) => s.id === 'orange-spotted-grouper')!)).toBe('Kerapu');
@@ -112,6 +112,8 @@ describe('species table (SPECIES.md A + CP9-B)', () => {
       'crimson-snapper',
       'yellowspotted-trevally',
       'coastal-trevally',
+      'mentimun', // CP10: names from the user's Barelang glossary that FishBase does not list
+      'mentimah',
       'bigfin-reef-squid',
       'bluespotted-maskray',
       'whitespotted-whipray',
@@ -149,12 +151,12 @@ describe('species table (SPECIES.md A + CP9-B)', () => {
 
   it('SPECIES_GROUPS covers every id exactly once, labels + order per SPECIES.md', () => {
     const all = SPECIES_GROUPS.flatMap((g) => g.ids);
-    expect(all.length).toBe(40);
+    expect(all.length).toBe(53);
     expect([...all].sort()).toEqual(ALL.map((s) => s.id).sort());
     expect(SPECIES_GROUPS.map((g) => [g.id, g.label, g.ids.length])).toEqual([
-      ['reef', 'Reef & bottom', 11],
-      ['small', 'Small fish', 8],
-      ['pelagic', 'Pelagic & trevally', 9],
+      ['reef', 'Reef & bottom', 15],
+      ['small', 'Small fish', 16],
+      ['pelagic', 'Pelagic & trevally', 10],
       ['squid', 'Squid & cuttlefish', 3],
       ['rays', 'Rays & sharks', 9],
     ]);

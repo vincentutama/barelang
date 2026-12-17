@@ -1,6 +1,7 @@
 // CP7a (PLAN 4.CP7): parametric fish renderer — structure, determinism, fit, sprite, distinct silhouettes.
 import { describe, expect, it } from 'vitest';
-import { SPECIES } from '../src/data/species';
+import { SPECIES as ENTRY_SPECIES } from '../src/data/species';
+import { SPECIES_ART, withArt } from '../src/data/species-art';
 import { RELEASE_SPECIES } from '../src/data/species-release';
 import { cephSvg, FISH_VB, fishSprite, fishSvg, fishUse, tailPath } from '../src/fish/render';
 import { raySvg, releaseSprite } from '../src/fish/render-ray';
@@ -22,6 +23,8 @@ function balanced(svg: string): boolean {
 
 // entries with a side-view fish drawing (the 28 fish targets); CP9c: cephalopods (art, main sprite), rays (art) + the shark
 // (fish params) in the release sprite
+// CP10: drawing params live in species-art.ts (render chunk); the entry's SPECIES rows carry none
+const SPECIES = ENTRY_SPECIES.map(withArt);
 const DRAWN = SPECIES.filter((s) => s.fish);
 const CEPHS = SPECIES.filter((s) => s.art);
 const ALL = [...SPECIES, ...RELEASE_SPECIES];
@@ -107,7 +110,7 @@ describe('fishSprite + fishUse', () => {
   it('one symbol per species, defs at the root, refs resolve, under the size budget', () => {
     expect(balanced(sprite)).toBe(true);
     expect(sprite).not.toMatch(/NaN|undefined|Infinity/);
-    expect(sprite.match(/<symbol /g)!.length).toBe(31);
+    expect(sprite.match(/<symbol /g)!.length).toBe(44);
     for (const sp of [...DRAWN, ...CEPHS]) expect(sprite).toContain(`<symbol id="fish-${sp.id}" viewBox="0 0 120 60">`);
     const all = ids(sprite);
     expect(new Set(all).size).toBe(all.length);
@@ -119,15 +122,15 @@ describe('fishSprite + fishUse', () => {
     expect(sprite.slice(0, defsEnd)).toContain('id="fish-orange-spotted-grouper-c"');
     expect(sprite).toMatch(/^<svg id="fish-sprite" [^>]*width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">/);
     expect(sprite).not.toMatch(/display:\s*none/);
-    // CP7 budget 40000 for 25 symbols = 1600 chars per symbol; kept per symbol (28 fish + 3 cephalopods)
-    expect(sprite.length).toBeLessThanOrEqual(1600 * 31);
+    // CP7 budget 40000 for 25 symbols = 1600 chars per symbol; kept per symbol (41 fish + 3 cephalopods, CP10)
+    expect(sprite.length).toBeLessThanOrEqual(1600 * 44);
     // sprite mode: no animation classes
     expect(sprite).not.toMatch(/class="(f-|tk-)/);
   });
 
-  it('CP9c: every one of the 40 entries has exactly one drawing (fish params or art); the main sprite holds no release species', () => {
+  it('CP9c: every one of the 53 entries has exactly one drawing (fish params or art); the main sprite holds no release species', () => {
     for (const sp of ALL) expect(!!sp.fish !== !!sp.art, sp.id).toBe(true);
-    expect(DRAWN.length).toBe(28);
+    expect(DRAWN.length).toBe(41);
     expect(CEPHS.map((s) => s.id)).toEqual(['pencil-squid', 'bigfin-reef-squid', 'cuttlefish']);
     expect(RAYS.length).toBe(8);
     expect(SHARK.fish).toBeDefined();
@@ -174,7 +177,7 @@ describe('every fish looks different', () => {
   };
   const key = (id: string) => sil(id) + (SPECIES.find((s) => s.id === id)!.fish!.marks[0]?.k ?? '-');
 
-  it('silhouette key + first mark differs for every pair of the 28 drawn', () => {
+  it('silhouette key + first mark differs for every pair of the 41 drawn', () => {
     const keys = DRAWN.map((s) => key(s.id));
     const dup = keys.filter((k, i) => keys.indexOf(k) !== i);
     expect(dup).toEqual([]);
@@ -294,5 +297,17 @@ describe('CP9c rays (top view), cephalopods and the shark', () => {
       if (k === 'squid') expect(h, sp.id).toContain('data-zone="mid"');
       expect(h).toContain(k === 'ray' ? 'class="tk-wing"' : k === 'squid' ? 'class="tk-fin"' : k === 'cuttle' ? 'class="tk-skirt"' : 'class="f-tail"');
     }
+  });
+});
+
+describe('CP10: drawing params out of the entry chunk', () => {
+  it('species.ts rows carry no fish/art; species-art.ts has exactly one drawing per target, in SPECIES order', () => {
+    for (const s of ENTRY_SPECIES) expect(s.fish === undefined && s.art === undefined, s.id).toBe(true);
+    expect(Object.keys(SPECIES_ART)).toEqual(ENTRY_SPECIES.map((s) => s.id));
+    for (const [id, a] of Object.entries(SPECIES_ART)) expect(Number(!!a.fish) + Number(!!a.art), id).toBe(1);
+  });
+  it('withArt leaves release entries (inline params) untouched and is idempotent', () => {
+    for (const r of RELEASE_SPECIES) expect(withArt(r)).toBe(r);
+    for (const s of SPECIES) expect(withArt(s)).toBe(s);
   });
 });

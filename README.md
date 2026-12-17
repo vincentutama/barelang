@@ -32,8 +32,8 @@ Works in any modern browser. Add it to your home screen and it works offline, ev
 - **Tackle check:** rod, reel, line and leader are checked against each other and against the rig, with plain
   warnings and a fix, like "the leader is much stronger than the main line, so the braid breaks first", "a big fish
   could spool you" or "the jig is outside the rod's range".
-- **Fish glossary:** 40 species from around Barelang, with local, English and scientific names, a real photo,
-  ID features, behaviour, typical size and how to catch them. 31 are targets (fish, squid and cuttlefish): tap
+- **Fish glossary:** 53 species from around Barelang, with local, English and scientific names, a real photo,
+  ID features, behaviour, typical size and how to catch them. 44 are targets (fish, squid and cuttlefish): tap
   "Target in the designer" to rig for one. The other 9 rays and sharks are **know & release**, with their
   conservation status, safe handling and how to let them go; the app never suggests a rig for them.
 - **Guide:** how to fish each rig (drop, wait, wind, lift), picking weight, colour and time, monsoon seasons, and a
@@ -123,18 +123,30 @@ Fish photos are not part of this repository; they are shown from their source un
 - Jenahak (*Lutjanus johnii*): Rick Stuart-Smith / Reef Life Survey, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0), [source](https://commons.wikimedia.org/wiki/File:LutjanusJohniiRLS.jpg)
 - Kakap bakau (*Lutjanus argentimaculatus*): 呂一起(Lu i-chi), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), [source](https://commons.wikimedia.org/wiki/File:Lutjanus_argentimaculatus_Taiwan.png)
 - Tanda-tanda (*Lutjanus russellii*): portioid, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), [source](https://commons.wikimedia.org/wiki/File:Lutjanus_russellii_332264993.jpg)
+- Mentimun (*Lutjanus monostigma*): Rob, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), [source](https://commons.wikimedia.org/wiki/File:Lutjanus_monostigma.jpg)
 - Gerut-gerut (*Pomadasys kaakan*): Dinh D. Tran, FiMSeA / http://ffish.asia, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0), [source](https://commons.wikimedia.org/wiki/File:PomadasKaakanffish.asia_(1).jpg)
 - Kaci (*Plectorhinchus gibbosus*): Diego Delso, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), [source](https://commons.wikimedia.org/wiki/File:Bakoko_l%C3%BAgrube_(Plectorhinchus_gibbosus),_Mah%C3%A9,_Seychelles,_2025-09-08,_DD_41.jpg)
 - Lencam (*Lethrinus lentjan*): Jean-Lou Justine, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), [source](https://commons.wikimedia.org/wiki/File:Lethrinus_lentjan_JNC1834.JPG)
 - Siakap (*Lates calcarifer*): Mitch Ames, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), [source](https://commons.wikimedia.org/wiki/File:Lates_calcarifer,_2014-09-19a.jpg) (aquarium)
+- Kurau (*Eleutheronema tetradactylum*): BEDO (Thailand), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), [source](https://commons.wikimedia.org/wiki/File:Eleutheronema_tetradactylum(Shaw,_1804).jpg)
+- Buna (*Platax batavianus*): Rick Stuart-Smith / Reef Life Survey., [CC BY 3.0](https://creativecommons.org/licenses/by/3.0), [source](https://commons.wikimedia.org/wiki/File:Platax_batavianus_RLS.jpg)
+- Ketarap (*Scarus ghobban*): Rickard Zerpe, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), [source](https://commons.wikimedia.org/wiki/File:Bluebarred_parrotfish_(Scarus_ghobban).jpg)
 - Kerisi (*Nemipterus japonicus*): Hamid Badar Osmany, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), [source](https://commons.wikimedia.org/wiki/File:Nemipterus_japonicus_Pakistan.png)
 - Whiptail (*Pentapodus setosus*): Rickard Zerpe, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), [source](https://commons.wikimedia.org/wiki/File:Butterfly_whiptail_(Pentapodus_setosus)_(41471642691).jpg)
 - Pasir-pasir (*Scolopsis vosmeri*): portioid, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), [source](https://commons.wikimedia.org/wiki/File:Scolopsis_vosmeri_333911116.jpg)
 - Kunyit-kunyit (*Lutjanus lutjanus*): portioid, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), [source](https://commons.wikimedia.org/wiki/File:Lutjanus_lutjanus_332265268.jpg)
+- Biji nangka (*Upeneus sulphureus*): Nicola Crockford, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), [source](https://www.inaturalist.org/observations/329113634)
 - Selar (*Selaroides leptolepis*): Wibowo Djatmiko (Wie146), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), [source](https://commons.wikimedia.org/wiki/File:Selaro_leptole_100812-6052_tdp.jpg)
+- Mentimah (*Alepes kleinii*): Hamid Badar Osmany, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0), [source](https://commons.wikimedia.org/wiki/File:Alepes_kleinii_Pakistan.png)
 - Kembung (*Rastrelliger kanagurta*): Jean-Lou Justine, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), [source](https://commons.wikimedia.org/wiki/File:Rastrelliger_kanagurta_JNC2855.JPG)
 - Dingkis (*Siganus canaliculatus*): Sahat Ratmuangkhwang, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0), [source](https://commons.wikimedia.org/wiki/File:Siganus_canaliculatus,_Kampuan.jpg)
+- Baronang totol (*Siganus guttatus*): Elias Levy, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), [source](https://commons.wikimedia.org/wiki/File:Siganus_guttatus_Golden_Rabbitfish.jpg)
+- Lebam (*Siganus javus*): Rickard Zerpe, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), [source](https://commons.wikimedia.org/wiki/File:Java_rabbitfish_(Siganus_javus)_(32673145377).jpg)
 - Bulus-bulus (*Sillago sihama*): Sahat Ratmuangkhwang, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0), [source](https://commons.wikimedia.org/wiki/File:Sillago_sihama_Thailand.jpg)
+- Kapasan (*Gerres filamentosus*): BEDO (Thailand), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), [source](https://commons.wikimedia.org/wiki/File:Gerres_filamentosus_(Cuvier,_1829).jpg)
+- Mengkerong (*Pelates quadrilineatus*): 葉子, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), [source](https://commons.wikimedia.org/wiki/File:Pelates_quadrilineatus_92578358.jpg)
+- Kerosok (*Monacanthus chinensis*): Richard Ling, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0), [source](https://commons.wikimedia.org/wiki/File:Monacanthus_chinensis.jpg)
+- Kitang (*Scatophagus argus*): Fokko Toelstede, Wikipedia-User „Nyks“, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), [source](https://commons.wikimedia.org/wiki/File:Scatophagus_argus.jpg) (aquarium)
 - Talang-talang (*Scomberoides commersonnianus*): Abdullajid U. Basali, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0), [source](https://commons.wikimedia.org/wiki/File:Scomberoides_commersonnianus.jpg)
 - Tenggiri (*Scomberomorus commerson*): Rickard Zerpe, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), [source](https://commons.wikimedia.org/wiki/File:Narrow-barred_spanish_mackerel_(Scomberomorus_commerson).jpg)
 - GT / bubara (*Caranx ignobilis*): Dr. Dwayne Meadows, NOAA/NMFS/OPR, Public domain, [source](https://commons.wikimedia.org/wiki/File:Caranx_ignobilis.jpg)
@@ -143,6 +155,7 @@ Fish photos are not part of this repository; they are shown from their source un
 - Kuwe macan (*Carangoides fulvoguttatus*): Kare Kare, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), [source](https://commons.wikimedia.org/wiki/File:Goldspotted_trevally.JPG)
 - Sagai (*Carangoides coeruleopinnatus*): Kare Kare, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), [source](https://commons.wikimedia.org/wiki/File:Coastal_trevally_Bali.jpg)
 - Alu-alu (*Sphyraena jello*): Rickard Zerpe, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), [source](https://commons.wikimedia.org/wiki/File:Pickhandle_barracuda_(Sphyraena_jello).jpg)
+- Todak (*Tylosurus crocodilus*): SJasminum, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), [source](https://commons.wikimedia.org/wiki/File:Tylosurus_crocodilus_(Balo)_01.jpg) (fresh catch)
 - Cobia (*Rachycentron canadum*): Smithsonian Environmental Research Center, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), [source](https://commons.wikimedia.org/wiki/File:Rachycentron_canadum_(S1015)_(15514961229).jpg) (juvenile)
 - Cumi-cumi (*Uroteuthis spp.*): Karim Haddad, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), [source](https://commons.wikimedia.org/wiki/File:Uroteuthis_duvaucelii_122342233.jpg) (Indian squid (Uroteuthis duvaucelii), one of the local cumi-cumi)
 - Bigfin reef squid · Sotong (*Sepioteuthis lessoniana*): Diego Delso, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), [source](https://commons.wikimedia.org/wiki/File:Calamar_de_arrecifes_(Sepioteuthis_lessoniana),_Nosy_Iranja,_Madagascar,_2025-09-17,_DD_134.jpg)

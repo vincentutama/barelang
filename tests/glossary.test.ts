@@ -30,13 +30,13 @@ const ids = (q: string, g?: Parameters<typeof filterSpecies>[1]) => filterSpecie
 describe('filterSpecies (CP7c)', () => {
   it('other names, English, scientific', () => {
     expect(ids('ungar')).toEqual(['jenahak']);
-    expect(ids('baronang')).toEqual(['dingkis']);
+    expect(ids('baronang')).toEqual(['dingkis', 'baronang-totol', 'lebam']); // CP10: baronang totol, baronang angin
     expect(ids('queenfish')).toEqual(['talang']);
   });
-  it('"LUTJANUS" → the 6 Lutjanus', () => {
+  it('"LUTJANUS" → the 7 Lutjanus (CP10: + mentimun)', () => {
     const hit = ids('LUTJANUS');
-    expect(hit).toHaveLength(6);
-    expect([...hit].sort()).toEqual(['crimson-snapper', 'jenahak', 'kakap-bakau', 'kunyit', 'malabar-red-snapper', 'tanda']);
+    expect(hit).toHaveLength(7);
+    expect([...hit].sort()).toEqual(['crimson-snapper', 'jenahak', 'kakap-bakau', 'kunyit', 'malabar-red-snapper', 'mentimun', 'tanda']);
   });
   it('CP9b: release + squid entries are searchable by local, English and scientific names', () => {
     expect(ids('pari kekeh')).toEqual(['bottlenose-wedgefish']);
@@ -51,12 +51,12 @@ describe('filterSpecies (CP7c)', () => {
     expect(ids('ÚNGAR')).toEqual(['jenahak']);
     expect(ids('  Queenfish ')).toEqual(['talang']);
   });
-  it('empty query = all 40 in glossary order; group filters 11 / 8 / 9 / 3 / 9', () => {
+  it('empty query = all 53 in glossary order; group filters 15 / 16 / 10 / 3 / 9 (CP10: +13)', () => {
     expect(ids('')).toEqual(SPECIES_GROUPS.flatMap((g) => g.ids));
-    expect(ids('')).toHaveLength(40);
-    expect(ids('', 'reef')).toHaveLength(11);
-    expect(ids('', 'small')).toHaveLength(8);
-    expect(ids('', 'pelagic')).toHaveLength(9);
+    expect(ids('')).toHaveLength(53);
+    expect(ids('', 'reef')).toHaveLength(15);
+    expect(ids('', 'small')).toHaveLength(16);
+    expect(ids('', 'pelagic')).toHaveLength(10);
     expect(ids('', 'squid')).toHaveLength(3);
     expect(ids('', 'rays')).toHaveLength(9);
     expect(ids('lutjanus', 'small')).toEqual(['kunyit']);
@@ -65,7 +65,7 @@ describe('filterSpecies (CP7c)', () => {
   it('glossary order covers every species once', () => {
     expect(glossaryOrder().map((s) => s.id).sort()).toEqual([...ALL_IDS].sort());
   });
-  it('entryById + infoById reach all 40; release pages are flagged', () => {
+  it('entryById + infoById reach all 53; release pages are flagged', () => {
     for (const id of ALL_IDS) {
       expect(entryById(id)?.id, id).toBe(id);
       expect(infoById(id)?.release, id).toBe(RELEASE_SPECIES.some((s) => s.id === id));
@@ -127,11 +127,11 @@ describe('formatters (CP7c)', () => {
 describe('neighbours (CP7c)', () => {
   it('group order, wraps at both ends', () => {
     const order = SPECIES_GROUPS.flatMap((g) => g.ids);
-    expect(order).toHaveLength(40);
+    expect(order).toHaveLength(53);
     expect(neighbours('orange-spotted-grouper')).toEqual({ prev: 'blacktip-reef-shark', next: order[1] });
     expect(neighbours(order[order.length - 1]!)).toEqual({ prev: order[order.length - 2], next: 'orange-spotted-grouper' });
-    expect(neighbours('cobia')).toEqual({ prev: 'pickhandle-barracuda', next: 'pencil-squid' });
+    expect(neighbours('cobia')).toEqual({ prev: 'todak', next: 'pencil-squid' });
     expect(neighbours('cuttlefish')).toEqual({ prev: 'bigfin-reef-squid', next: 'bluespotted-ribbontail-ray' });
-    expect(neighbours('siakap')).toEqual({ prev: 'lencam', next: 'kerisi' });
+    expect(neighbours('siakap')).toEqual({ prev: 'lencam', next: 'kurau' });
   });
 });

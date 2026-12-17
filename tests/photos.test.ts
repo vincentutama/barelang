@@ -19,7 +19,7 @@ const photos = Object.entries(PHOTOS).filter((e): e is [string, Photo] => e[1] !
 describe('photos data (CP8p)', () => {
   it('every species id has an entry (photo or null), glossary order, nothing extra', () => {
     expect(Object.keys(PHOTOS)).toEqual(SPECIES_GROUPS.flatMap((g) => g.ids));
-    expect(Object.keys(PHOTOS)).toHaveLength(40);
+    expect(Object.keys(PHOTOS)).toHaveLength(53);
     for (const sp of ALL) expect(PHOTOS[sp.id], sp.id).not.toBeUndefined();
   });
   it('CP9b: no alias id as a key', () => {
